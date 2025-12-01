@@ -10,6 +10,11 @@ __pycache__/
 *.err
 *.dwg
 
+build/
+dist/
+*.spec
+*.exe
+
 # VS Code settings (optional, usually personal)
 .vscode/
 
