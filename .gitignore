@@ -8,6 +8,7 @@ __pycache__/
 *.dwl
 *.dwl2
 *.err
+*.dwg
 
 # VS Code settings (optional, usually personal)
 .vscode/
