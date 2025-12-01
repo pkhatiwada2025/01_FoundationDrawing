@@ -1,0 +1,6 @@
+pyautocad
+pandas
+openpyxl
+pywin32
+
+pyinstaller --onefile --name FoundationGen main.py ##to generate executable file
