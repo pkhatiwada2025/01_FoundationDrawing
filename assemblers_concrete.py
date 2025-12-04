@@ -1,3 +1,5 @@
+#assemblers_concrete.py
+
 from config_schema import ProjectConfig
 from drawing_backend import AutocadBackend
 from structural_components import ConcreteRect
@@ -200,3 +202,5 @@ class ConcreteAssembler:
             p2 = (unique[i+1], ref_level)
             mid = (unique[i] + unique[i+1]) / 2
             self.draw.draw_dimension(p1, p2, (mid, text_level), "DIM")
+            
+

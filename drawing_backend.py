@@ -1,3 +1,5 @@
+#drawing_backend.py
+
 import math
 import time
 import pythoncom
@@ -12,20 +14,58 @@ class AutocadBackend:
         self.ms = self.acad.doc.ModelSpace
         
     def setup_layers(self):
-        """Creates layers based on the ProjectConfig."""
-        print("🎨 Setting up AutoCAD layers...")
+        """
+        Creates layers ONLY if they don't exist. 
+        Preserves existing colors/settings.
+        Warns if linetypes are missing.
+        """
+        print("🎨 Setting up layers...")
         acad_layers = self.acad.doc.Layers
+        
         for key, layer_conf in self.config.layers.items():
             try:
+                # 1. Try to find the layer
+                # If this works, the layer exists, and we SKIP modification.
+                lay = acad_layers.Item(layer_conf.name_jp)
+                
+            except:
+                # 2. Layer is missing. Create it.
                 lay = acad_layers.Add(layer_conf.name_jp)
                 lay.Color = layer_conf.color
-                if layer_conf.linetype and layer_conf.linetype.lower() != "continuous":
+                
+                # 3. Handle Linetype (Only for new layers)
+                ltype_name = layer_conf.linetype
+                
+                if ltype_name and ltype_name.lower() != "continuous":
+                    # Step A: Try to Load it from AutoCAD's file
                     try:
-                        self.acad.doc.Linetypes.Load(layer_conf.linetype, "acad.lin")
-                    except: pass
-                    lay.Linetype = layer_conf.linetype
-            except Exception as e:
-                print(f"⚠️ Layer Warning ({key}): {e}")
+                        self.acad.doc.Linetypes.Load(ltype_name, "acad.lin")
+                    except:
+                        # It might already be loaded, or file not found. We continue.
+                        pass
+                    
+                    # Step B: Try to Apply it to the Layer
+                    try:
+                        lay.Linetype = ltype_name
+                    except Exception as e:
+                        # Step C: If it fails, TELL THE USER
+                        print(f"   ⚠️ Warning: Could not set linetype '{ltype_name}' for layer '{layer_conf.name_jp}'")
+        
+    # def setup_layers(self):
+    #     """Creates layers based on the ProjectConfig."""
+    #     print("🎨 Setting up AutoCAD layers...")
+    #     acad_layers = self.acad.doc.Layers
+    #     for key, layer_conf in self.config.layers.items():
+    #         try:
+    #             lay = acad_layers.Add(layer_conf.name_jp)
+    #             lay.Color = layer_conf.color
+    #             if layer_conf.linetype and layer_conf.linetype.lower() != "continuous":
+    #                 try:
+    #                     self.acad.doc.Linetypes.Load(layer_conf.linetype, "acad.lin")
+    #                 except: pass
+    #                 lay.Linetype = layer_conf.linetype
+    #         except Exception as e:
+    #             print(f"⚠️ Layer Warning ({key}): {e}")
 
     # --- GENERIC DRAWING PRIMITIVES ---
     def draw_entity(self, entity: DrawingEntity):
@@ -177,167 +217,3 @@ class AutocadBackend:
             mleader.ArrowheadSize = float(self.config.dimensions['ArrowSize'])
             mleader.TextJustify = 3 if is_going_left else 1
         except Exception as e: print(f"Leader Error: {e}")
-
-
-
-# import math
-# import time
-# import pythoncom
-# from pyautocad import Autocad, aDouble, APoint
-# from config_schema import ProjectConfig, LayerConfig
-# from structural_components import DrawingEntity, ConcreteRect, RebarUBar, RebarLine
-
-# class AutocadBackend:
-#     def __init__(self, config: ProjectConfig):
-#         self.config = config
-#         self.acad = Autocad(create_if_not_exists=True)
-#         self.ms = self.acad.doc.ModelSpace
-        
-#     def setup_layers(self):
-#         """Creates layers based on the ProjectConfig."""
-#         print("🎨 Setting up AutoCAD layers...")
-#         acad_layers = self.acad.doc.Layers
-        
-#         for key, layer_conf in self.config.layers.items():
-#             try:
-#                 # Add or Get Layer
-#                 lay = acad_layers.Add(layer_conf.name_jp)
-#                 lay.Color = layer_conf.color
-                
-#                 # Handle Linetype (Try to load if standard)
-#                 if layer_conf.linetype and layer_conf.linetype.lower() != "continuous":
-#                     try:
-#                         self.acad.doc.Linetypes.Load(layer_conf.linetype, "acad.lin")
-#                     except:
-#                         pass # Ignore if already loaded or not found
-#                     lay.Linetype = layer_conf.linetype
-                    
-#             except Exception as e:
-#                 print(f"⚠️ Layer Warning ({key}): {e}")
-
-#     # --- GENERIC DRAWING PRIMITIVES ---
-
-#     def draw_entity(self, entity: DrawingEntity):
-#         """
-#         The Universal Draw Function. 
-#         Detects the type of object and draws it.
-#         """
-#         layer_name = self.config.layers[entity.layer_key].name_jp
-        
-#         if isinstance(entity, ConcreteRect):
-#             points = entity.get_corners()
-#             pline = self._draw_polyline_primitive(points, layer_name, close=True)
-#             # Handle Hatching
-#             if entity.hatch_key and self.config.general.get('DO_HATCH'):
-#                 self._apply_hatch(pline, entity.hatch_key)
-                
-#         elif isinstance(entity, RebarUBar):
-#             polys = entity.get_polylines() # Returns list of point-lists
-#             for pts in polys:
-#                 self._draw_polyline_primitive(pts, layer_name, close=False)
-                
-#         elif isinstance(entity, RebarLine):
-#             pts = entity.get_geometry()
-#             self._draw_line_primitive(pts[0], pts[1], layer_name)
-
-#     # --- LOW LEVEL IMPLEMENTATION ---
-
-#     def _draw_polyline_primitive(self, points, layer_name, close=True):
-#         flat_data = []
-#         for x, y in points: flat_data.extend([x, y])
-#         pline = self.ms.AddLightWeightPolyline(aDouble(flat_data))
-#         pline.Closed = close
-#         pline.Layer = layer_name
-#         return pline
-
-#     def _draw_line_primitive(self, p1, p2, layer_name):
-#         line = self.ms.AddLine(aDouble([p1[0], p1[1], 0]), aDouble([p2[0], p2[1], 0]))
-#         line.Layer = layer_name
-#         return line
-
-#     def _apply_hatch(self, poly_ent, hatch_key):
-#         hatch_conf = self.config.hatches.get(hatch_key)
-#         if not hatch_conf: return
-        
-#         # Use HATCH layer
-#         hatch_layer = self.config.layers['HATCH'].name_jp
-        
-#         try:
-#             handle = poly_ent.Handle
-#             cmd = (
-#                  f'(setvar "CLAYER" "{hatch_layer}") '
-#                  f'_-HATCH P {hatch_conf["pattern"]} {hatch_conf["scale"]} {hatch_conf["angle"]} '
-#                  f'S (handent "{handle}") \n\n'
-#                  f'(setvar "CLAYER" "0") \n' 
-#             )
-#             self.acad.doc.SendCommand(cmd)
-#             time.sleep(0.1)
-#         except Exception as e:
-#             print(f"Hatch failed: {e}")
-
-#     # --- ANNOTATIONS ---
-    
-#     def draw_dimension(self, p1, p2, loc_pt, layer_key="DIM", text_override=None):
-#         if not self.config.general.get('DO_DIMENSIONS'): return
-        
-#         layer_name = self.config.layers[layer_key].name_jp
-#         angle = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
-        
-#         try:
-#             dim = self.ms.AddDimRotated(APoint(p1[0], p1[1]), APoint(p2[0], p2[1]), APoint(loc_pt[0], loc_pt[1]), angle)
-#             dim.Layer = layer_name
-#             # Apply Style from Config
-#             dim.ArrowheadSize = self.config.dimensions['ArrowSize']
-#             dim.TextHeight = self.config.dimensions['TextHeight']
-            
-#             if text_override:
-#                 dim.TextOverride = text_override
-#         except Exception as e:
-#             print(f"Dim Error: {e}")
-
-#     def draw_text(self, content, insert_pt, scale=1.0, justify="middle", underline=False, layer_key="TEXT"):
-#         if not self.config.general.get('DO_TEXT'): return
-        
-#         layer_name = self.config.layers[layer_key].name_jp
-#         # Simple map
-#         justify_map = {"left": 1, "center": 4, "middle": 5, "right": 6, "bottom_left": 7}
-#         attach_pt = justify_map.get(justify, 5)
-        
-#         try:
-#             txt_str = f"\\L{content}\\l" if underline else content
-#             mtext = self.ms.AddMText(APoint(insert_pt[0], insert_pt[1]), 0, txt_str)
-#             mtext.Layer = layer_name
-#             mtext.Height = float(self.config.dimensions['TextHeight']) * scale
-#             mtext.AttachmentPoint = attach_pt
-#             mtext.InsertionPoint = APoint(insert_pt[0], insert_pt[1])
-#         except Exception as e:
-#             print(f"Text Error: {e}")
-
-#     def draw_mleader(self, target_pt, landing_pt, text, layer_key="TEXT"):
-#         if not self.config.general.get('DO_LEADERS'): return
-#         layer_name = self.config.layers[layer_key].name_jp
-        
-#         # MLeader creation is complex in ActiveX, simplifying to basic command or Points
-#         # For robustness, we usually use SendCommand or Points logic.
-#         # Here we use the points logic provided in your original code
-        
-#         is_going_left = landing_pt[0] < target_pt[0]
-#         shoulder_len = float(self.config.dimensions.get('LeaderShoulderLength', 150))
-#         text_x = landing_pt[0] - shoulder_len if is_going_left else landing_pt[0] + shoulder_len
-        
-#         points = aDouble([
-#             target_pt[0], target_pt[1], 0.0,
-#             landing_pt[0], landing_pt[1], 0.0,
-#             text_x, landing_pt[1], 0.0
-#         ])
-        
-#         try:
-#             mleader = self.ms.AddMLeader(points, 0)
-#             mleader.TextString = str(text)
-#             mleader.Layer = layer_name
-#             mleader.TextHeight = float(self.config.dimensions['TextHeight'])
-#             mleader.ArrowheadSize = float(self.config.dimensions['ArrowSize'])
-#             mleader.TextJustify = 3 if is_going_left else 1
-#             # mleader.LandingGap = ...
-#         except Exception as e:
-#             print(f"Leader Error: {e}")
