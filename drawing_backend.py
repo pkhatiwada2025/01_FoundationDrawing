@@ -51,22 +51,7 @@ class AutocadBackend:
                         # Step C: If it fails, TELL THE USER
                         print(f"   ⚠️ Warning: Could not set linetype '{ltype_name}' for layer '{layer_conf.name_jp}'")
         
-    # def setup_layers(self):
-    #     """Creates layers based on the ProjectConfig."""
-    #     print("🎨 Setting up AutoCAD layers...")
-    #     acad_layers = self.acad.doc.Layers
-    #     for key, layer_conf in self.config.layers.items():
-    #         try:
-    #             lay = acad_layers.Add(layer_conf.name_jp)
-    #             lay.Color = layer_conf.color
-    #             if layer_conf.linetype and layer_conf.linetype.lower() != "continuous":
-    #                 try:
-    #                     self.acad.doc.Linetypes.Load(layer_conf.linetype, "acad.lin")
-    #                 except: pass
-    #                 lay.Linetype = layer_conf.linetype
-    #         except Exception as e:
-    #             print(f"⚠️ Layer Warning ({key}): {e}")
-
+    
     # --- GENERIC DRAWING PRIMITIVES ---
     def draw_entity(self, entity: DrawingEntity):
         layer_name = self.config.layers[entity.layer_key].name_jp
@@ -99,20 +84,62 @@ class AutocadBackend:
         line = self.ms.AddLine(aDouble([p1[0], p1[1], 0]), aDouble([p2[0], p2[1], 0]))
         line.Layer = layer_name
         return line
-
+    
     def _apply_hatch(self, poly_ent, hatch_key):
+        """
+        Applies hatch using LISP. 
+        Includes 'Retry Logic' to handle AutoCAD 'Call Rejected' errors.
+        """
         hatch_conf = self.config.hatches.get(hatch_key)
         if not hatch_conf: return
+        
+        # Get the Layer Name safely
         hatch_layer = self.config.layers['HATCH'].name_jp
+        
         try:
             handle = poly_ent.Handle
+            
+            # Construct the LISP command
+            # 1. Set Layer
+            # 2. Run Hatch (-HATCH Pattern Scale Angle Select_Object)
+            # 3. Reset Layer to 0
             cmd = (f'(setvar "CLAYER" "{hatch_layer}") '
                    f'_-HATCH P {hatch_conf["pattern"]} {hatch_conf["scale"]} {hatch_conf["angle"]} '
                    f'S (handent "{handle}") \n\n'
                    f'(setvar "CLAYER" "0") \n')
-            self.acad.doc.SendCommand(cmd)
-            time.sleep(0.1)
-        except Exception as e: pass
+            
+            # --- ROBUSTNESS: Retry Loop ---
+            # Try 3 times before giving up.
+            for attempt in range(3):
+                try:
+                    self.acad.doc.SendCommand(cmd)
+                    time.sleep(0.1) # Small pause to let AutoCAD finish
+                    return # Success! Exit the function.
+                except Exception as e:
+                    # Check if it is the specific "Busy" error
+                    if "rejected" in str(e).lower():
+                        time.sleep(0.5) # Wait half a second and try again
+                        continue
+                    else:
+                        print(f"Hatch Error (Attempt {attempt+1}): {e}")
+                        return
+                        
+        except Exception as e:
+            print(f"Hatch Critical Error: {e}")
+
+    # def _apply_hatch(self, poly_ent, hatch_key):
+    #     hatch_conf = self.config.hatches.get(hatch_key)
+    #     if not hatch_conf: return
+    #     hatch_layer = self.config.layers['HATCH'].name_jp
+    #     try:
+    #         handle = poly_ent.Handle
+    #         cmd = (f'(setvar "CLAYER" "{hatch_layer}") '
+    #                f'_-HATCH P {hatch_conf["pattern"]} {hatch_conf["scale"]} {hatch_conf["angle"]} '
+    #                f'S (handent "{handle}") \n\n'
+    #                f'(setvar "CLAYER" "0") \n')
+    #         self.acad.doc.SendCommand(cmd)
+    #         time.sleep(0.1)
+    #     except Exception as e: pass
 
     # --- ANNOTATIONS ---
     def draw_dimension(self, p1, p2, loc_pt, layer_key="DIM", text_override=None):

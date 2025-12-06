@@ -19,15 +19,15 @@ def main():
         # ---------------------------------------------------------
         # STEP 1: LOAD CONFIGURATION (The Blueprint)
         # ---------------------------------------------------------
-        # This reads your Excel file and creates the safe Python objects.
-        # If columns change in Excel, you only fix 'config_schema.py'.
+        # This reads the Excel file and creates the safe Python objects.
+        # If columns change in Excel, only fix 'config_schema.py'.
         config = load_config_from_excel("Foundation_Input_new.xlsx")
         
         # ---------------------------------------------------------
         # STEP 2: INITIALIZE ENGINE (The Worker)
         # ---------------------------------------------------------
         # The backend knows how to draw Lines, Polylines, Text, and Dims.
-        # It creates layers based on your Excel 'LAYERS' sheet.
+        # It creates layers based on the Excel 'LAYERS' sheet.
         backend = AutocadBackend(config)
         backend.setup_layers()
 
@@ -75,5 +75,5 @@ if __name__ == "__main__":
     main()
     
     
-#trial check whether commit is working in vs code
+
 

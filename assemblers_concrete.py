@@ -14,7 +14,7 @@ class ConcreteAssembler:
         self.dim_conf = config.dimensions
 
     def run_all(self):
-        print("🏗️ Starting Concrete Drawing Phase (Exact Port)...")
+        print("🏗️ Starting Concrete Drawing Phase ...")
         p_org = (self.conf.general['Origin_X'], self.conf.general['Origin_Y'])
         f_org = (p_org[0], p_org[1] + self.geo.dist_front_view_y)
         s_org = (p_org[0] + self.geo.dist_side_view_x, p_org[1] + self.geo.dist_front_view_y)
@@ -30,15 +30,13 @@ class ConcreteAssembler:
         # 1. Geometry
         self.draw.draw_entity(ConcreteRect((ox, oy), L, B, "BASE"))
         for pos in self.geo.beam_positions:
-            # In Plan, Geta is drawn as a strip across the Length? 
-            # Original code: draw_rectangle(ox, oy+pos, ox+geo['L'], oy+pos+geo['Bg'])
-            # This confirms Geta runs along Length (Horizontal strip in Plan)
+            # In Plan, Geta is drawn as a strip across the Length?
             self.draw.draw_entity(ConcreteRect((ox, oy+pos), L, self.geo.beam_width, "GETA"))
 
         # 2. Dimensions
         d_off = self.dim_conf['DimOffset']
         # Horizontal (Bottom)
-        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off), "DIM")
+        self.draw.draw_dimension((ox, oy+B), (ox+L, oy+B), (ox+L/2, oy+B+d_off), "DIM")
         # Vertical (Left side - Detailed)
         dim_x = ox - d_off
         cur_y = oy
@@ -50,7 +48,7 @@ class ConcreteAssembler:
         # Remaining vertical
         self.draw.draw_dimension((ox, cur_y), (ox, oy+B), (dim_x, (cur_y+oy+B)/2), "DIM")
         # Overall Vertical
-        self.draw.draw_dimension((ox, oy), (ox, oy+B), (dim_x - 200, oy+B/2), "DIM")
+        self.draw.draw_dimension((ox, oy), (ox, oy+B), (dim_x - 2*d_off, oy+B/2), "DIM")
 
         # 3. Annotations
         tx, ty = ox + L/2, oy + B + 1000

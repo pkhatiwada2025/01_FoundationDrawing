@@ -53,7 +53,7 @@ class ProjectConfig:
 
 def load_config_from_excel(file_path="Foundation_Input_new.xlsx") -> ProjectConfig:
     try:
-        # 1. Path Resolution (Keeps your existing freeze logic)
+        # 1. Path Resolution (Keeps existing freeze logic)
         if getattr(sys, 'frozen', False):
             base_dir = os.path.dirname(sys.executable)
         else:
