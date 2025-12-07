@@ -14,6 +14,12 @@ class DrawingEntity:
     pass
 
 @dataclass
+class GenericLine(DrawingEntity):
+    start: Point2D
+    end: Point2D
+    layer_key: str
+
+@dataclass
 class ConcreteRect(DrawingEntity):
     """Represents a rectangular concrete element (Pad, Beam, Stone, etc)."""
     origin: Point2D

@@ -5,7 +5,7 @@ import time
 import pythoncom
 from pyautocad import Autocad, aDouble, APoint
 from config_schema import ProjectConfig, LayerConfig
-from structural_components import DrawingEntity, ConcreteRect, RebarUBar, RebarLine
+from structural_components import DrawingEntity, ConcreteRect, RebarUBar, RebarLine, GenericLine
 
 class AutocadBackend:
     def __init__(self, config: ProjectConfig):
@@ -70,6 +70,10 @@ class AutocadBackend:
         elif isinstance(entity, RebarLine):
             pts = entity.get_geometry()
             self._draw_line_primitive(pts[0], pts[1], layer_name)
+        
+        elif isinstance(entity, GenericLine):
+            self._draw_line_primitive(entity.start, entity.end, layer_name)
+            
 
     # --- LOW LEVEL IMPLEMENTATION ---
     def _draw_polyline_primitive(self, points, layer_name, close=True):
@@ -216,18 +220,47 @@ class AutocadBackend:
                     self.draw_dimension(sp1, sp2, stxt, "DIM")
 
     def draw_text(self, content, insert_pt, scale=1.0, justify="middle", underline=False, layer_key="TEXT"):
+        # 1. Config Check
         if not self.config.general.get('DO_TEXT'): return
+        
+        # 2. Layer Lookup (Safe)
         layer_name = self.config.layers[layer_key].name_jp
-        justify_map = {"left": 1, "center": 4, "middle": 5, "right": 6, "bottom_left": 7}
-        attach_pt = justify_map.get(justify, 5)
+        
+        # 3. Justification Logic (With .lower() restoration!)
+        justify_map = {
+            "top_left": 1, "top_middle": 2, "top_right": 3, 
+            "left": 4, "center": 4, "middle": 5, "right": 6, 
+            "bottom_left": 7, "bottom_middle": 8, "bottom_right": 9
+        }
+        # Restoration: .lower() ensures "Middle" and "middle" both work
+        attach_pt = justify_map.get(justify.lower(), 5)
+        
         try:
             txt_str = f"\\L{content}\\l" if underline else content
+            
+            # Note: insert_pt is a tuple (x, y)
             mtext = self.ms.AddMText(APoint(insert_pt[0], insert_pt[1]), 0, txt_str)
+            
             mtext.Layer = layer_name
             mtext.Height = float(self.config.dimensions['TextHeight']) * scale
             mtext.AttachmentPoint = attach_pt
             mtext.InsertionPoint = APoint(insert_pt[0], insert_pt[1])
-        except Exception as e: print(f"Text Error: {e}")
+        except Exception as e: 
+            print(f"Text Error: {e}")
+    
+    # def draw_text(self, content, insert_pt, scale=1.0, justify="middle", underline=False, layer_key="TEXT"):
+    #     if not self.config.general.get('DO_TEXT'): return
+    #     layer_name = self.config.layers[layer_key].name_jp
+    #     justify_map = {"top_left": 1, "top_middle": 2, "top_right": 3, "left": 4, "middle": 5, "right": 6, "bottom_left": 7, "bottom_middle": 8, "bottom_right": 9}
+    #     attach_pt = justify_map.get(justify, 5)
+    #     try:
+    #         txt_str = f"\\L{content}\\l" if underline else content
+    #         mtext = self.ms.AddMText(APoint(insert_pt[0], insert_pt[1]), 0, txt_str)
+    #         mtext.Layer = layer_name
+    #         mtext.Height = float(self.config.dimensions['TextHeight']) * scale
+    #         mtext.AttachmentPoint = attach_pt
+    #         mtext.InsertionPoint = APoint(insert_pt[0], insert_pt[1])
+    #     except Exception as e: print(f"Text Error: {e}")
 
     def draw_mleader(self, target_pt, landing_pt, text, layer_key="TEXT"):
         if not self.config.general.get('DO_LEADERS'): return
