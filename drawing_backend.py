@@ -266,7 +266,7 @@ class AutocadBackend:
         if not self.config.general.get('DO_LEADERS'): return
         layer_name = self.config.layers[layer_key].name_jp
         is_going_left = landing_pt[0] < target_pt[0]
-        shoulder_len = float(self.config.dimensions.get('LeaderShoulderLength', 150))
+        shoulder_len = float(self.config.dimensions.get('LeaderShoulderLength', 200))
         text_x = landing_pt[0] - shoulder_len if is_going_left else landing_pt[0] + shoulder_len
         points = aDouble([target_pt[0], target_pt[1], 0.0, landing_pt[0], landing_pt[1], 0.0, text_x, landing_pt[1], 0.0])
         try:

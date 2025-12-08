@@ -35,11 +35,12 @@ class ConcreteAssembler:
             self.draw.draw_entity(ConcreteRect((ox, oy+pos), L, self.geo.beam_width, "GETA"))
 
         # 2. Dimensions
-        d_off = self.dim_conf['DimOffset']
+        d_off1 = self.dim_conf['DimOffset']
+        d_off2=self.dim_conf['DimOffset_2']
         # Horizontal (Bottom)
-        self.draw.draw_dimension((ox, oy+B), (ox+L, oy+B), (ox+L/2, oy+B+d_off), "DIM")
+        self.draw.draw_dimension((ox, oy+B), (ox+L, oy+B), (ox+L/2, oy+B+d_off1), "DIM")
         # Vertical (Left side - Detailed)
-        dim_x = ox - d_off
+        dim_x = ox - d_off1
         cur_y = oy
         for pos in self.geo.beam_positions:
             next_y = oy + pos
@@ -49,7 +50,7 @@ class ConcreteAssembler:
         # Remaining vertical
         self.draw.draw_dimension((ox, cur_y), (ox, oy+B), (dim_x, (cur_y+oy+B)/2), "DIM")
         # Overall Vertical
-        self.draw.draw_dimension((ox, oy), (ox, oy+B), (dim_x - 2*d_off, oy+B/2), "DIM")
+        self.draw.draw_dimension((ox, oy), (ox, oy+B), (dim_x - d_off2, oy+B/2), "DIM")
 
         # 3. Annotations
         tx, ty = ox + L/2, oy + B + 1000
@@ -84,12 +85,15 @@ class ConcreteAssembler:
         
         # 2. GL & FD
         self._draw_ref_line(ox, gl_y, L, "GROUND_LEVEL", self.conf.text['GL_NOTE'])
-        self._draw_ref_line(ox, fd_y, L, "FREEZING_DEPTH", self.conf.text['FD_NOTE'])
+        fd_value = int(self.geo.fd_offset) # Get 500 from 500.0
+        fd_text_formatted = f"{self.conf.text['FD_NOTE']}({fd_value}mm)"
+        self._draw_ref_line(ox, fd_y, L, "FREEZING_DEPTH", fd_text_formatted)
         
         # 3. Dimensions        
-        d_off = self.dim_conf['DimOffset']
-        dx1 = ox - d_off
-        dx2 = ox - 2*d_off
+        d_off1 = self.dim_conf['DimOffset']
+        d_off2= self.dim_conf['DimOffset_2']
+        dx1 = ox - d_off1
+        dx2 = ox - d_off1-d_off2
     
         # Vertical Stack
         #Inner - base slab bottom -GL, GL to base slab top
@@ -106,16 +110,16 @@ class ConcreteAssembler:
         top_ref = y_geta_top if self.geo.beam_positions else y_base_top
         # self.draw.draw_dimension((ox, y_stone), (ox, top_ref), (dx-200, (y_stone+top_ref)/2), "DIM")
         # Horizontal
-        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off), "DIM")
+        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off1), "DIM")
 
 
         # 4. Leaders
         lx = ox + L + 150
-        self.draw.draw_mleader((ox+L, y_stone + self.geo.stone_thk/2), (lx, y_stone), self.conf.text['STONE_NOTE'])
-        self.draw.draw_mleader((ox+L, y_lev + self.geo.level_thk/2), (lx, y_lev + self.geo.level_thk/2), self.conf.text['LEVELLING_NOTE'])
+        self.draw.draw_mleader((ox+L, y_stone + self.geo.stone_thk/2), (lx, y_stone-d_off2), self.conf.text['STONE_NOTE'])
+        self.draw.draw_mleader((ox+L, y_lev + self.geo.level_thk/2), (lx, y_stone), self.conf.text['LEVELLING_NOTE'])
         self.draw.draw_mleader((ox+L, y_base + self.geo.thickness/2), (lx, gl_y-100), self.conf.text['BASE_CONCRETE_NOTE'])
         if self.geo.beam_positions:
-             self.draw.draw_mleader((ox+L, y_base_top + self.geo.beam_height/2), (lx, y_base_top + self.geo.beam_height/2), self.conf.text['GETA_CONCRETE_NOTE'])
+             self.draw.draw_mleader((ox+L, y_base_top + self.geo.beam_height/2), (lx, y_base_top + self.geo.beam_height/2+200), self.conf.text['GETA_CONCRETE_NOTE'])
 
         # 5. Title
         self.draw.draw_text(self.conf.text['FRONT_VIEW_NOTE'], (ox + L/2, top_ref + 3000), 1.5, underline=True)
