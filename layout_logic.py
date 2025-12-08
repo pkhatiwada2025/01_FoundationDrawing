@@ -3,7 +3,7 @@ from typing import List, Tuple, Dict
 from structural_components import ConcreteRect # Type hinting
 
 def calculate_rebar_spacing(start_val: float, end_val: float, max_spacing: float, 
-                            offset_start=0, offset_end=0, snap_module=50) -> Tuple[List[float], Dict]:
+                            offset_start=0, offset_end=0, snap_module=25) -> Tuple[List[float], Dict]:
     """
     Calculates symmetric rebar coordinates with FIXED covers.
     Returns: 

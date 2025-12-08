@@ -10,9 +10,12 @@ class RebarAssembler:
         self.geo = config.geo
         
         # Common Rebar Config
-        self.cover = self.conf.rebar['COVER_BASE']
+        self.cover_base = self.conf.rebar['COVER_BASE']
+        self.cover_geta=self.conf.rebar['COVER_GETA']
         self.spacing = self.conf.rebar['MAX_REBAR_SPACING']
         self.bar_layer = "REBAR_D13" 
+        
+        
 
     def run_all(self):
         print("⛓️  Starting Rebar Detailing Phase (Refined Plan & Dims)...")
@@ -42,20 +45,20 @@ class RebarAssembler:
 
         # 3. Vertical Bars (Distribution along Length X)
         # Area: X=0+Cover to X=L-Cover
-        start_x, end_x = ox + self.cover, ox + L - self.cover
+        start_x, end_x = ox + self.cover_base, ox + L - self.cover_base
         x_positions, meta_x = brain.calculate_rebar_spacing(start_x, end_x, self.spacing)
         
         # Vertical bars go from Y=oy+cover to Y=oy+B-cover
-        y_start, y_end = oy + self.cover, oy + B - self.cover
+        y_start, y_end = oy + self.cover_base, oy + B - self.cover_base
         for x in x_positions:
             self.draw.draw_entity(RebarLine((x, y_start), (x, y_end), self.bar_layer))
             
         # 4. Horizontal Bars (Specific Geta Logic)
-        cage_x1, cage_x2 = ox + self.cover, ox + L - self.cover
+        cage_x1, cage_x2 = ox + self.cover_base, ox + L - self.cover_base
         
         # We collect Y positions for dimensions
         dim_y_pts = [oy] 
-        start_y_gap = oy + self.cover
+        start_y_gap = oy + self.cover_base
         
         # A. Iterate Geta Beams
         for pos in self.geo.beam_positions:
@@ -64,8 +67,8 @@ class RebarAssembler:
             geta_end_y = geta_start_y + self.geo.beam_width
             
             # Geta Rebar Limits (Inside Geta)
-            y1_geta = geta_start_y + self.cover
-            y2_geta = geta_end_y - self.cover
+            y1_geta = geta_start_y + self.cover_geta
+            y2_geta = geta_end_y - self.cover_geta
             
             # 1. Draw Double-U Cage INSIDE this Geta
             self.draw.draw_entity(RebarUBar(cage_x1, y1_geta, cage_x2, y2_geta, self.bar_layer, orientation="double"))
@@ -87,7 +90,7 @@ class RebarAssembler:
             start_y_gap = y2_geta
             
         # B. Final Gap (After last Geta)
-        last_bars, _ = brain.calculate_rebar_spacing(start_y_gap, oy+B-self.cover, self.spacing)
+        last_bars, _ = brain.calculate_rebar_spacing(start_y_gap, oy+B-self.cover_base, self.spacing)
         for y in last_bars:
             self.draw.draw_entity(RebarLine((cage_x1, y), (cage_x2, y), self.bar_layer))
         dim_y_pts.extend(last_bars)
@@ -121,9 +124,9 @@ class RebarAssembler:
             self.draw.draw_entity(ConcreteRect((ox, y_base_top), L, self.geo.beam_height, "GETA"))
 
         # 2. Vertical Bars (Seen as straight lines)
-        y_start_v = y_base + self.cover
-        y_end_v = y_geta_top - self.cover
-        start_x, end_x = ox + self.cover, ox + L - self.cover
+        y_start_v = y_base + self.cover_base
+        y_end_v = y_geta_top - self.cover_base
+        start_x, end_x = ox + self.cover_base, ox + L - self.cover_base
         x_positions, _ = brain.calculate_rebar_spacing(start_x, end_x, self.spacing)
         
         for x in x_positions:
@@ -131,8 +134,8 @@ class RebarAssembler:
 
         # 3. Horizontal Bars (Seen as U-bars & Lines)
         # Main Base Cage (Double U)
-        x1, x2 = ox + self.cover, ox + L - self.cover
-        y1, y2 = y_base + self.cover, y_base_top - self.cover
+        x1, x2 = ox + self.cover_base, ox + L - self.cover_base
+        y1, y2 = y_base + self.cover_base, y_base_top - self.cover_base
         self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double"))
         
         # Distribution Bars (Dots/Lines) logic
@@ -145,7 +148,7 @@ class RebarAssembler:
         all_y_bars.extend(hb_slab)
             
         # Bars in Geta
-        hb_geta, _ = brain.calculate_rebar_spacing(y2, y_geta_top - self.cover, self.spacing)
+        hb_geta, _ = brain.calculate_rebar_spacing(y2, y_geta_top - self.cover_base, self.spacing)
         for y in hb_geta:
             self.draw.draw_entity(RebarLine((x1, y), (x2, y), self.bar_layer))
         all_y_bars.extend(hb_geta)
@@ -176,8 +179,8 @@ class RebarAssembler:
         self.draw.draw_entity(ConcreteRect((ox, y_base), B, self.geo.thickness, "BASE"))
         
         # 2. Main U-Cage (Base Slab)
-        x1, x2 = ox + self.cover, ox + B - self.cover
-        y1, y2 = y_base + self.cover, y_base_top - self.cover
+        x1, x2 = ox + self.cover_base, ox + B - self.cover_base
+        y1, y2 = y_base + self.cover_base, y_base_top - self.cover_base
         self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double"))
         
         # 3. Horizontal Distribution & Geta Logic
@@ -185,23 +188,23 @@ class RebarAssembler:
         # We start tracking vertical bars from the Base Slab Bottom
         y_dims = [y_base, y_base_top, y_geta_top] 
         
-        start_x_gap = ox + self.cover
+        start_x_gap = ox + self.cover_base
         
         for pos in self.geo.beam_positions:
             geta_x_start = ox + pos
             geta_x_end = geta_x_start + self.geo.beam_width
             
             # A. Draw Slab Bars in the Gap (Before Geta)
-            gap_bars, _ = brain.calculate_rebar_spacing(start_x_gap, geta_x_start + self.cover, self.spacing)
+            gap_bars, _ = brain.calculate_rebar_spacing(start_x_gap, geta_x_start + self.cover_base, self.spacing)
             for x in gap_bars:
                 self.draw.draw_entity(RebarLine((x, y1), (x, y2), self.bar_layer))
             dim_x_pts.extend(gap_bars)
                 
-            start_x_gap = geta_x_end - self.cover 
+            start_x_gap = geta_x_end - self.cover_base 
             
             # B. GETA STIRRUPS (Vertical U)
-            sx1, sx2 = geta_x_start + self.cover, geta_x_end - self.cover
-            sy1, sy2 = y_base + self.cover, y_geta_top - self.cover
+            sx1, sx2 = geta_x_start + self.cover_base, geta_x_end - self.cover_base
+            sy1, sy2 = y_base + self.cover_base, y_geta_top - self.cover_base
             self.draw.draw_entity(RebarUBar(sx1, sy1, sx2, sy2, self.bar_layer, orientation="down"))
             
             dim_x_pts.append(sx1)
@@ -222,7 +225,7 @@ class RebarAssembler:
             y_dims.extend(long_bars_y)
 
         # 4. Last Gap (After last Geta)
-        last_bars, _ = brain.calculate_rebar_spacing(start_x_gap, ox+B-self.cover, self.spacing)
+        last_bars, _ = brain.calculate_rebar_spacing(start_x_gap, ox+B-self.cover_base, self.spacing)
         for x in last_bars:
              self.draw.draw_entity(RebarLine((x, y1), (x, y2), self.bar_layer))
         dim_x_pts.extend(last_bars)
