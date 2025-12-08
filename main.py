@@ -1,4 +1,11 @@
 #main.py
+
+# ==========================================
+#  FOUNDATION AUTOMATION TOOL
+#  Copyright (c) 2025 [Pramod Khatiwada]
+#  Developed for [Smart Solar Corporation Japan]
+#  All Rights Reserved.
+# ==========================================
  
 import sys
 import time
