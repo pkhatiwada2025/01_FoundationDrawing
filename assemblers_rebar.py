@@ -125,7 +125,7 @@ class RebarAssembler:
 
         # 2. Vertical Bars (Seen as straight lines)
         y_start_v = y_base + self.cover_base
-        y_end_v = y_geta_top - self.cover_base
+        y_end_v = y_geta_top - self.cover_geta
         start_x, end_x = ox + self.cover_base, ox + L - self.cover_base
         x_positions, _ = brain.calculate_rebar_spacing(start_x, end_x, self.spacing)
         
@@ -142,13 +142,13 @@ class RebarAssembler:
         all_y_bars = [y_base, y_base_top, y_geta_top] # Structure reference points
         
         # Bars in Base Slab
-        hb_slab, _ = brain.calculate_rebar_spacing(y1, y2, self.spacing)
-        for y in hb_slab:
-            self.draw.draw_entity(RebarLine((x1, y), (x2, y), self.bar_layer))
-        all_y_bars.extend(hb_slab)
+        # hb_slab, _ = brain.calculate_rebar_spacing(y1, y2, self.spacing)
+        # for y in hb_slab:
+        #     self.draw.draw_entity(RebarLine((x1, y), (x2, y), self.bar_layer))
+        # all_y_bars.extend(hb_slab)
             
         # Bars in Geta
-        hb_geta, _ = brain.calculate_rebar_spacing(y2, y_geta_top - self.cover_base, self.spacing)
+        hb_geta, _ = brain.calculate_rebar_spacing(y2, y_geta_top - self.cover_geta, self.spacing)
         for y in hb_geta:
             self.draw.draw_entity(RebarLine((x1, y), (x2, y), self.bar_layer))
         all_y_bars.extend(hb_geta)
