@@ -146,10 +146,16 @@ class AutocadBackend:
     #     except Exception as e: pass
 
     # --- ANNOTATIONS ---
-    def draw_dimension(self, p1, p2, loc_pt, layer_key="DIM", text_override=None):
+    def draw_dimension(self, p1, p2, loc_pt, layer_key="DIM", orientation=None, text_override=None):
         if not self.config.general.get('DO_DIMENSIONS'): return
         layer_name = self.config.layers[layer_key].name_jp
-        angle = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
+        # --- ANGLE LOGIC ---
+        if orientation == "horizontal":
+            angle = 0
+        elif orientation == "vertical":
+            angle = 1.57079632679  # math.pi / 2
+        else:
+            angle = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
         try:
             dim = self.ms.AddDimRotated(APoint(p1[0], p1[1]), APoint(p2[0], p2[1]), APoint(loc_pt[0], loc_pt[1]), angle)
             dim.Layer = layer_name
