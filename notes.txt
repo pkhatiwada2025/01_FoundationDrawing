@@ -2,3 +2,10 @@
 --> Add text position location parameter in excel. currently hard coded
 --> can text size also be changed? check later
 -->Input machine dimension- draw foundation
+
+Corrections necessart+
+-->Drawing U cage, check with development length, if height of case is less than Development length fraw full upto down, if not draw 40d
+--> Inverted U bar, leg length, check with development legthth 40d, if spacing is available keep 40d other wise upto start of base first vertical bar
+--> Dimension resolution try to keep 300 if possible, in case of symmetry not necessarry or necessary? can we give command either to maintain symmetey on one side or two side. , and then go to 25 resolution, 
+-->Avoid drawing multiple line- eg. geta part U, donot draw straight over Input
+--> Spacing calculation logic. 2400= current 275*7, 187.5*2? why not 200*2, 300?

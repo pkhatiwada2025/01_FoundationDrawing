@@ -51,7 +51,7 @@ class ProjectConfig:
 
 # --- The Loader Logic ---
 
-def load_config_from_excel(file_path="Foundation_Input_new.xlsx") -> ProjectConfig:
+def load_config_from_excel(file_path="Foundation_Input.xlsx") -> ProjectConfig:
     try:
         # 1. Path Resolution (Keeps existing freeze logic)
         if getattr(sys, 'frozen', False):

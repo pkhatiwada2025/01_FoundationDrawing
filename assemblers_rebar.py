@@ -176,7 +176,26 @@ class RebarAssembler:
         y_geta_top = y_base_top + self.geo.beam_height
         
         # 1. Ghost Concrete
-        self.draw.draw_entity(ConcreteRect((ox, y_base), B, self.geo.thickness, "BASE"))
+        # self.draw.draw_entity(ConcreteRect((ox, y_base), B, self.geo.thickness, "BASE"))
+        # 2. Monolithic Concrete Shape (Original Logic)
+        pts = [(ox, y_base), (ox+B, y_base), (ox+B, y_base_top)]
+        if not self.geo.beam_positions:
+            pts.append((ox, y_base_top))
+        else:
+            for pos in sorted(self.geo.beam_positions, reverse=True):
+                # Geta runs along Length, so in Side View we see the Cut Section (width = B_geta)
+                # pos is offset from Plan Origin Y. Side View X corresponds to Plan Y.
+                beam_left = ox + pos
+                beam_right = ox + pos + self.geo.beam_width
+                pts.extend([
+                    (beam_right, y_base_top),
+                    (beam_right, y_geta_top),
+                    (beam_left, y_geta_top),
+                    (beam_left, y_base_top)
+                ])
+            pts.append((ox, y_base_top))        
+        # Draw the Polyline
+        self.draw._draw_polyline_primitive(pts, self.conf.layers['BASE'].name_jp, close=True)
         
         # 2. Main U-Cage (Base Slab)
         x1, x2 = ox + self.cover_base, ox + B - self.cover_base
@@ -195,16 +214,16 @@ class RebarAssembler:
             geta_x_end = geta_x_start + self.geo.beam_width
             
             # A. Draw Slab Bars in the Gap (Before Geta)
-            gap_bars, _ = brain.calculate_rebar_spacing(start_x_gap, geta_x_start + self.cover_base, self.spacing)
+            gap_bars, _ = brain.calculate_rebar_spacing(start_x_gap, geta_x_start + self.cover_geta, self.spacing)
             for x in gap_bars:
                 self.draw.draw_entity(RebarLine((x, y1), (x, y2), self.bar_layer))
             dim_x_pts.extend(gap_bars)
                 
-            start_x_gap = geta_x_end - self.cover_base 
+            start_x_gap = geta_x_end - self.cover_geta 
             
             # B. GETA STIRRUPS (Vertical U)
-            sx1, sx2 = geta_x_start + self.cover_base, geta_x_end - self.cover_base
-            sy1, sy2 = y_base + self.cover_base, y_geta_top - self.cover_base
+            sx1, sx2 = geta_x_start + self.cover_geta, geta_x_end - self.cover_geta
+            sy1, sy2 = y_base + self.cover_base, y_geta_top - self.cover_geta
             self.draw.draw_entity(RebarUBar(sx1, sy1, sx2, sy2, self.bar_layer, orientation="down"))
             
             dim_x_pts.append(sx1)
@@ -215,7 +234,7 @@ class RebarAssembler:
             # Range: Top of Slab -> Top of Geta
             
             # Calculate Y positions
-            long_bars_y, _ = brain.calculate_rebar_spacing(y_base_top, sy2, self.spacing)
+            long_bars_y, _ = brain.calculate_rebar_spacing(y_base_top-self.cover_base, sy2, self.spacing)
             
             for y in long_bars_y:
                 # Draw horizontal line inside the stirrup
