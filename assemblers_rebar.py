@@ -8,6 +8,7 @@ class RebarAssembler:
         self.conf = config
         self.draw = backend
         self.geo = config.geo
+        self.dim_conf = config.dimensions
         
         # Common Rebar Config
         self.cover_base = self.conf.rebar['COVER_BASE']
@@ -32,16 +33,32 @@ class RebarAssembler:
         print("   > Rebar Plan...")
         ox, oy = origin
         L, B = self.geo.length, self.geo.width
-        d_off = self.conf.dimensions['DimOffset']
+        # d_off = self.conf.dimensions['DimOffset']
         
         # 1. Concrete Ghost (Base + Geta)
         self.draw.draw_entity(ConcreteRect((ox, oy), L, B, "BASE"))
         for pos in self.geo.beam_positions:
             self.draw.draw_entity(ConcreteRect((ox, oy+pos), L, self.geo.beam_width, "GETA"))
+            
+        # 2. Dimensions
+        d_off1 = self.dim_conf['DimOffset']
+        d_off2=self.dim_conf['DimOffset_2']
+        # Horizontal (Bottom)
+       
+        # Vertical (Left side - Detailed)
+        dim_x = ox - d_off1
+        cur_y = oy
+        for pos in self.geo.beam_positions:
+            next_y = oy + pos
+            self.draw.draw_dimension((ox, cur_y), (ox, next_y), (dim_x, (cur_y+next_y)/2), "DIM")
+            self.draw.draw_dimension((ox, next_y), (ox, next_y+self.geo.beam_width), (dim_x, next_y+self.geo.beam_width/2), "DIM")
+            cur_y = next_y + self.geo.beam_width
+        # Remaining vertical
+        self.draw.draw_dimension((ox, cur_y), (ox, oy+B), (dim_x, (cur_y+oy+B)/2), "DIM")
 
         # 2. Dimensions (Standard)
-        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off), "DIM") # Horiz Overall
-        self.draw.draw_dimension((ox, oy), (ox, oy+B), (ox-d_off, oy+B/2), "DIM") # Vert Overall
+        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off1-d_off2), "DIM") # Horiz Overall
+        self.draw.draw_dimension((ox+L, oy), (ox+L, oy+B), (ox+L+d_off1+d_off2, oy+B/2), "DIM") # Vert Overall
 
         # 3. Vertical Bars (Distribution along Length X)
         # Area: X=0+Cover to X=L-Cover
@@ -99,10 +116,10 @@ class RebarAssembler:
         # 5. Dimensions for Rebar (GROUPED)
         # Horizontal Grouping (Spacing of vertical bars)
         x_dim_pts = [ox, ox+L] + x_positions
-        self.draw.draw_grouped_dimensions(x_dim_pts, oy, oy-d_off, orientation="horizontal")
+        self.draw.draw_grouped_dimensions(x_dim_pts, oy, oy-d_off1, orientation="horizontal")
         
         # Vertical Grouping (Spacing of horizontal bars)
-        self.draw.draw_grouped_dimensions(dim_y_pts, ox+L, ox+L+d_off, orientation="vertical")
+        self.draw.draw_grouped_dimensions(dim_y_pts, ox+L, ox+L+d_off1, orientation="vertical")
 
         # Title
         self.draw.draw_text(self.conf.text['PLAN_VIEW_NOTE'], (ox+L/2, oy+B+1000), 1.5, underline=True)
@@ -122,6 +139,22 @@ class RebarAssembler:
         self.draw.draw_entity(ConcreteRect((ox, y_base), L, self.geo.thickness, "BASE"))
         if self.geo.beam_positions:
             self.draw.draw_entity(ConcreteRect((ox, y_base_top), L, self.geo.beam_height, "GETA"))
+        
+         # 3. Dimensions        
+        d_off1 = self.dim_conf['DimOffset']
+        d_off2= self.dim_conf['DimOffset_2']
+        dx1 = ox - d_off1
+        dx2 = ox - d_off1-d_off2
+    
+        # Vertical Stack
+        #Inner - base slab bottom -GL, GL to base slab top              
+        self.draw.draw_dimension((ox, y_base), (ox, y_base_top), (dx1, (y_base+y_base_top)/2), "DIM")
+        if self.geo.beam_positions:
+             self.draw.draw_dimension((ox, y_base_top), (ox, y_geta_top), (dx1, (y_base_top+y_geta_top)/2), "DIM")
+        # Overall Vertical
+       
+        # Horizontal
+        self.draw.draw_dimension((ox, oy), (ox+L, oy), (ox+L/2, oy-d_off1), "DIM")
 
         # 2. Vertical Bars (Seen as straight lines)
         y_start_v = y_base + self.cover_base
@@ -197,6 +230,35 @@ class RebarAssembler:
         # Draw the Polyline
         self.draw._draw_polyline_primitive(pts, self.conf.layers['BASE'].name_jp, close=True)
         
+        
+        # 4. Concrete geometry Dimensions
+        d_off1 = self.dim_conf['DimOffset']
+        d_off2= self.dim_conf['DimOffset_2']
+        dx1 = ox - d_off1
+        dx2 = ox - d_off1-d_off2
+        # d_off = self.dim_conf['DimOffset']
+        # Vertical Stack        
+        self.draw.draw_dimension((ox, y_base), (ox, y_base_top), (dx1, (y_base+y_base_top)/2), "DIM")
+        self.draw.draw_dimension((ox, y_base_top), (ox+self.geo.beam_positions[0], y_geta_top), (dx1, (y_base_top+y_geta_top)/2), "DIM", "vertical")
+        
+        # Horizontal Chain
+        curr_x = ox
+        dim_y = oy - d_off1
+        # Start
+        # self.draw.draw_dimension((ox, oy), (ox, oy), (ox, dim_y), "DIM") # Zero point? Or just start chain.
+        
+        # Replicate old chain logic: [ox, ox+pos, ox+pos+bg, ..., ox+B]
+        dim_pts = [ox]
+        for pos in self.geo.beam_positions:
+            dim_pts.append(ox + pos)
+            dim_pts.append(ox + pos + self.geo.beam_width)
+        dim_pts.append(ox + B)
+        # Using helper to draw chain from points
+        self._draw_chain_dimensions(dim_pts, y_geta_top+100, y_geta_top+100+d_off2)
+
+        # Overall Horizontal
+        self.draw.draw_dimension((ox, y_base), (ox+B, y_base), (ox+B/2, y_base-d_off1-d_off2), "DIM")
+        
         # 2. Main U-Cage (Base Slab)
         x1, x2 = ox + self.cover_base, ox + B - self.cover_base
         y1, y2 = y_base + self.cover_base, y_base_top - self.cover_base
@@ -259,6 +321,15 @@ class RebarAssembler:
 
         # Title
         self.draw.draw_text(self.conf.text['SIDE_VIEW_NOTE'], (ox+B/2, y_geta_top+2000), 1.5, underline=True)
+        
+    def _draw_chain_dimensions(self, points, ref_level, text_level):
+        """Replicates add_chain_dimensions logic."""
+        unique = sorted(list(set(points)))
+        for i in range(len(unique)-1):
+            p1 = (unique[i], ref_level)
+            p2 = (unique[i+1], ref_level)
+            mid = (unique[i] + unique[i+1]) / 2
+            self.draw.draw_dimension(p1, p2, (mid, text_level), "DIM")
 
     # def draw_rebar_side(self, origin):
     #     print("   > Rebar Side View...")
