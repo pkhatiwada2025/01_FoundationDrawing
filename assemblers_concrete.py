@@ -114,7 +114,7 @@ class ConcreteAssembler:
 
 
         # 4. Leaders
-        lx = ox + L + 150
+        lx = ox + L + self.dim_conf['LeaderLandingGap']
         self.draw.draw_mleader((ox+L, y_stone + self.geo.stone_thk/2), (lx, y_stone-100), self.conf.text['STONE_NOTE'])
         self.draw.draw_mleader((ox+L, y_lev + self.geo.level_thk/2), (lx, y_lev), self.conf.text['LEVELLING_NOTE'])
         self.draw.draw_mleader((ox+L, y_base + self.geo.thickness/2), (lx, gl_y-100), self.conf.text['BASE_CONCRETE_NOTE'])
@@ -209,7 +209,7 @@ class ConcreteAssembler:
                    
 
         # 5. Leaders (Right side)
-        lx = ox + B + 150
+        lx = ox + B+ self.dim_conf['LeaderLandingGap']
         self.draw.draw_mleader((ox+B, y_stone + self.geo.stone_thk/2), (lx, y_stone-100), self.conf.text['STONE_NOTE'])
         self.draw.draw_mleader((ox+B, y_lev + self.geo.level_thk/2), (lx, y_lev), self.conf.text['LEVELLING_NOTE'])
         self.draw.draw_mleader((ox+B, y_base + self.geo.thickness/2), (lx, gl_y-100), self.conf.text['BASE_CONCRETE_NOTE'])
