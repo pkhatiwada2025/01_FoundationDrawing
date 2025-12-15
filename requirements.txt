@@ -4,4 +4,4 @@ pyautocad>=0.2.0
 pywin32>=300
 
 
-pyinstaller --onefile --name FoundationGen main.py ##to generate executable file
+pyinstaller --onefile --name FoundationGennerator_V3 main.py ##to generate executable file
