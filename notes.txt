@@ -9,3 +9,5 @@ Corrections necessart+
 --> Dimension resolution try to keep 300 if possible, in case of symmetry not necessarry or necessary? can we give command either to maintain symmetey on one side or two side. , and then go to 25 resolution, 
 -->Avoid drawing multiple line- eg. geta part U, donot draw straight over Input
 --> Spacing calculation logic. 2400= current 275*7+187.5*2? why not 250*7+275*2?   - try to make resolution of 50, 25, 10, 5
+-->if GL/Freezing depth is not necessary, put a switch to select draw or not draw.
+-->
