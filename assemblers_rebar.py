@@ -78,7 +78,7 @@ class RebarAssembler:
         start_y_gap = oy + self.cover_base
         
         # A. Iterate Geta Beams
-        for pos in self.geo.beam_positions:
+        for i, pos in enumerate(self.geo.beam_positions):
             # Geta Geometry
             geta_start_y = oy + pos
             geta_end_y = geta_start_y + self.geo.beam_width
@@ -94,6 +94,18 @@ class RebarAssembler:
             # Gap is from start_y_gap to y1_geta (start of this cage)
             gap_bars, _ = brain.calculate_rebar_spacing(start_y_gap, y1_geta, self.spacing)
             
+            if len(gap_bars) > 0:
+                if i == 0:
+                    # FIRST GAP (Slab Start -> Geta 1)
+                    # Keep the first bar (at Slab Edge).
+                    # DROP the last bar (overlaps Geta 1 U-bar).
+                    gap_bars = gap_bars[:-1]
+                else:
+                    # MIDDLE GAP (Geta X -> Geta Y)
+                    # DROP the first bar (overlaps Geta X U-bar).
+                    # DROP the last bar (overlaps Geta Y U-bar).
+                    gap_bars = gap_bars[1:-1]
+            
             for y in gap_bars:
                 self.draw.draw_entity(RebarLine((cage_x1, y), (cage_x2, y), self.bar_layer))
             
@@ -108,6 +120,10 @@ class RebarAssembler:
             
         # B. Final Gap (After last Geta)
         last_bars, _ = brain.calculate_rebar_spacing(start_y_gap, oy+B-self.cover_base, self.spacing)
+        if len(last_bars) > 0:
+            # DROP the first bar (overlaps Last Geta U-bar).
+            # Keep the last bar (at Slab Edge).
+            last_bars = last_bars[1:]
         for y in last_bars:
             self.draw.draw_entity(RebarLine((cage_x1, y), (cage_x2, y), self.bar_layer))
         dim_y_pts.extend(last_bars)
@@ -161,18 +177,24 @@ class RebarAssembler:
         y_end_v = y_geta_top - self.cover_geta
         start_x, end_x = ox + self.cover_base, ox + L - self.cover_base
         x_positions, _ = brain.calculate_rebar_spacing(start_x, end_x, self.spacing)
-        
         for x in x_positions:
              self.draw.draw_entity(RebarLine((x, y_start_v), (x, y_end_v), self.bar_layer))
 
+        dia = self.conf.rebar['REBAR_DIA']
+        available_height = self.geo.thickness - (2 * self.cover_base)
+        anchorage_req = 40 * dia
+        actual_bend = min(available_height, anchorage_req)
+        
         # 3. Horizontal Bars (Seen as U-bars & Lines)
         # Main Base Cage (Double U)
         x1, x2 = ox + self.cover_base, ox + L - self.cover_base
         y1, y2 = y_base + self.cover_base, y_base_top - self.cover_base
-        self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double"))
+        self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double",bend_length=actual_bend))
         
         # Distribution Bars (Dots/Lines) logic
-        all_y_bars = [y_base, y_base_top, y_geta_top] # Structure reference points
+        # all_y_bars = [y_base, y_base_top, y_geta_top] # Structure reference points
+        all_y_bars = [y_base, y_base + self.cover_base, y_geta_top] # Structure reference points
+        
         
         # Bars in Base Slab
         # hb_slab, _ = brain.calculate_rebar_spacing(y1, y2, self.spacing)
@@ -182,9 +204,14 @@ class RebarAssembler:
             
         # Bars in Geta
         hb_geta, _ = brain.calculate_rebar_spacing(y2, y_geta_top - self.cover_geta, self.spacing)
+        all_y_bars.extend(hb_geta)
+        if len(hb_geta) > 0:
+            # DROP the first bar (overlaps Last Geta U-bar).
+            # Keep the last bar (at Slab Edge).
+            hb_geta = hb_geta[1:]
         for y in hb_geta:
             self.draw.draw_entity(RebarLine((x1, y), (x2, y), self.bar_layer))
-        all_y_bars.extend(hb_geta)
+        
 
         # 4. Dimensions (GROUPED)
         # Horizontal
@@ -258,25 +285,46 @@ class RebarAssembler:
 
         # Overall Horizontal
         self.draw.draw_dimension((ox, y_base), (ox+B, y_base), (ox+B/2, y_base-d_off1-d_off2), "DIM")
+        dia = self.conf.rebar['REBAR_DIA']
+        available_height = self.geo.thickness - (2 * self.cover_base)
+        anchorage_req = 40 * dia
+        actual_bend = min(available_height, anchorage_req)
         
         # 2. Main U-Cage (Base Slab)
         x1, x2 = ox + self.cover_base, ox + B - self.cover_base
         y1, y2 = y_base + self.cover_base, y_base_top - self.cover_base
-        self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double"))
+        self.draw.draw_entity(RebarUBar(x1, y1, x2, y2, self.bar_layer, orientation="double", bend_length=actual_bend))
         
         # 3. Horizontal Distribution & Geta Logic
         dim_x_pts = [ox, ox+B]
+        # dim_x_pts_geta_all=[]
+        dim_x_pts_geta=[]
+        
+        
         # We start tracking vertical bars from the Base Slab Bottom
-        y_dims = [y_base, y_base_top, y_geta_top] 
+        # y_dims = [y_base, y_base_top, y_geta_top] 
+        y_dims = [y_base, y_base + self.cover_base, y_geta_top] 
+        
+        
         
         start_x_gap = ox + self.cover_base
+        dia = self.conf.rebar['REBAR_DIA']
+        space_available_left = self.geo.beam_positions[0] +self.cover_geta-  self.cover_base
+        # 2. Calculate Foot Length (40d or space)
+        foot_len = min(space_available_left, 40 * dia)
         
-        for pos in self.geo.beam_positions:
+        
+        for i, pos in enumerate(self.geo.beam_positions):
+            dim_x_pts_geta.clear()
             geta_x_start = ox + pos
             geta_x_end = geta_x_start + self.geo.beam_width
+            dim_x_pts_geta=[geta_x_start,geta_x_end]
             
             # A. Draw Slab Bars in the Gap (Before Geta)
             gap_bars, _ = brain.calculate_rebar_spacing(start_x_gap, geta_x_start + self.cover_geta, self.spacing)
+            if len(gap_bars) > 0:
+                gap_bars = gap_bars[1:-1]
+                
             for x in gap_bars:
                 self.draw.draw_entity(RebarLine((x, y1), (x, y2), self.bar_layer))
             dim_x_pts.extend(gap_bars)
@@ -286,10 +334,13 @@ class RebarAssembler:
             # B. GETA STIRRUPS (Vertical U)
             sx1, sx2 = geta_x_start + self.cover_geta, geta_x_end - self.cover_geta
             sy1, sy2 = y_base + self.cover_base, y_geta_top - self.cover_geta
-            self.draw.draw_entity(RebarUBar(sx1, sy1, sx2, sy2, self.bar_layer, orientation="down"))
+            self.draw.draw_entity(RebarUBar(sx1, sy1, sx2, sy2, self.bar_layer, orientation="down",bend_length=foot_len))
             
             dim_x_pts.append(sx1)
             dim_x_pts.append(sx2)
+            dim_x_pts_geta.append(sx1)
+            dim_x_pts_geta.append(sx2)
+            self.draw.draw_grouped_dimensions(dim_x_pts_geta, y_geta_top, y_geta_top+d_off2/2, orientation="horizontal")                   
 
             # C. GETA LONGITUDINAL BARS (The Missing Piece!)
             # These are horizontal bars INSIDE the Geta, spaced vertically.
@@ -297,16 +348,22 @@ class RebarAssembler:
             
             # Calculate Y positions
             long_bars_y, _ = brain.calculate_rebar_spacing(y_base_top-self.cover_base, sy2, self.spacing)
+            # Add these Y-levels to the vertical dimension chain
+            y_dims.extend(long_bars_y)
+            
+            if len(long_bars_y) > 0:
+                long_bars_y = long_bars_y[1:-1]
             
             for y in long_bars_y:
                 # Draw horizontal line inside the stirrup
                 self.draw.draw_entity(RebarLine((sx1, y), (sx2, y), self.bar_layer))
             
-            # Add these Y-levels to the vertical dimension chain
-            y_dims.extend(long_bars_y)
+            
 
         # 4. Last Gap (After last Geta)
         last_bars, _ = brain.calculate_rebar_spacing(start_x_gap, ox+B-self.cover_base, self.spacing)
+        if len( last_bars) > 0:
+                last_bars =  last_bars[1:-1]
         for x in last_bars:
              self.draw.draw_entity(RebarLine((x, y1), (x, y2), self.bar_layer))
         dim_x_pts.extend(last_bars)
