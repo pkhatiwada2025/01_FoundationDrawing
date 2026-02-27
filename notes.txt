@@ -11,3 +11,11 @@ Corrections necessart+
 --> Spacing calculation logic. 2400= current 275*7+187.5*2? why not 250*7+275*2?   - try to make resolution of 50, 25, 10, 5
 -->if GL/Freezing depth is not necessary, put a switch to select draw or not draw.
 -->
+
+
+
+2026-02-26
+1> Horizontal bars between geta and outer edge: The spacing between rebars is 230.5, this should be with the resolution of 250 or nearest 5 digit.
+2> Horizontal bars in central part (In between geta): 1898 - 199, 250*6, 199 should be changed to 199, 300*5,199
+3> 6500 -> 225,22*275,225 change to 250, 20*300, 250
+4> is there any option to make dimensioning clean?
