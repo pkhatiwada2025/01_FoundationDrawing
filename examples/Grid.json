@@ -1,0 +1,89 @@
+{
+  "schema_version": 4,
+  "project": "２列配置検討",
+  "drawing_id": "GRID",
+  "revision": "B01",
+  "geometry": {
+    "type": "flat",
+    "base_thickness_mm": 400,
+    "geta": [],
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 500,
+    "mode": "equipment",
+    "margin_x_mm": 200,
+    "margin_y_mm": 200
+  },
+  "equipment": [
+    {
+      "id": "BESS",
+      "x_mm": 200,
+      "y_mm": 200,
+      "rows": 2,
+      "cols": 4,
+      "gap_x_mm": 200,
+      "gap_y_mm": 600,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2300,
+      "mass_kg": 5000
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "B1",
+      "shape": "slab_straight",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 0,
+      "end_clear_cover_mm": 50,
+      "side_clear_cover_mm": 50,
+      "distribution": {
+        "pitch_mm": 250
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 56.5
+        },
+        {
+          "z_from_top_mm": 56.5
+        }
+      ]
+    },
+    {
+      "mark": "B2",
+      "shape": "slab_straight",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 0,
+      "end_clear_cover_mm": 50,
+      "side_clear_cover_mm": 50,
+      "distribution": {
+        "pitch_mm": 250
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 69.5
+        },
+        {
+          "z_from_top_mm": 69.5
+        }
+      ]
+    }
+  ],
+  "cad": {
+    "minimum_scale": 50,
+    "font": "msgothic.ttc"
+  },
+  "reference_notes": [
+    "Illustrative straight bar mats only; not a structural recommendation. Verify top/bottom steel, anchorage and all detail requirements."
+  ],
+  "sections": [
+    3300
+  ]
+}
