@@ -1,4 +1,4 @@
-# Job specification field guide
+# Job specification field guide (legacy-compatible fields; see InputGuide.md for Beta-02 additions)
 All geometry mm; weight kg; unit mass kg/m; volumes m³. Copy an example JSON. No comments inside JSON. Origin is slab lower-left underside: X along long direction, Y across, Z up. Previous standalone battery drawer had a different axis convention.
 
 ## Geometry

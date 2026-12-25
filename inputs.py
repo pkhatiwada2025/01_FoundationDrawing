@@ -8,7 +8,11 @@ def load_job(path,extension=None):
     if path.suffix.lower()==".json":
         if extension:raise ValueError("Extension is only for Excel")
         return json.loads(path.read_text(encoding="utf-8-sig"))
-    if path.suffix.lower()==".xlsx" and extension is None:return read_v4(path)
+    if path.suffix.lower()==".xlsx" and extension is None:
+        w=load_workbook(path,read_only=True)
+        try:new="01_PROJECT" in w.sheetnames
+        finally:w.close()
+        return read_beta02(path) if new else read_v4(path)
     if path.suffix.lower()!=".xlsx" or extension is None:raise ValueError("For Excel supply --extension JOB_EXTENSION_JSON")
     j=json.loads(Path(extension).read_text(encoding="utf-8-sig"))
     w=load_workbook(path,data_only=True,read_only=True)
@@ -71,3 +75,57 @@ def legacy_style(wb,job):
             name='stone' if k=='STONE' else 'blinding'
             cad.setdefault('hatches',{}).setdefault(name,pat)
             cad['hatches'].setdefault(name+'_scale',size)
+
+def read_beta02(path):
+    """B02 column-per-record workbook. Row 5 headers, keys B6+, data D6+.
+    Formula cells deliberately rejected: Python is the single calculation engine.
+    """
+    w=load_workbook(path,read_only=True,data_only=False)
+    def put(root,key,v):
+        if isinstance(v,str) and v.startswith('json:'):v=json.loads(v[5:])
+        obj=root
+        keys=key.split('.')
+        for i,k in enumerate(keys):
+            if isinstance(obj,list):
+                k=int(k)
+                if not 0<=k<=5000:raise ValueError('Invalid Excel path index')
+                while len(obj)<=k:obj.append(None)
+            if i==len(keys)-1:
+                if isinstance(obj,list) and obj[k] is not None or isinstance(obj,dict) and k in obj:raise ValueError('Duplicate path '+key)
+                obj[k]=v
+            else:
+                child=[] if keys[i+1].isdigit() else {}
+                if isinstance(obj,list):
+                    if obj[k] is None:obj[k]=child
+                else:obj.setdefault(k,child)
+                obj=obj[k]
+    def read(name,multi=False):
+        sh=w[name];records={}
+        keys=set()
+        for row in sh.iter_rows(min_row=6,min_col=2):
+            key=row[0].value
+            cells=row[2:]
+            if not key:
+                if any(c.value is not None for c in cells):raise ValueError(name+': input without field key')
+                continue
+            if not isinstance(key,str) or key in keys:raise ValueError(name+': invalid/duplicate field key '+str(key))
+            keys.add(key)
+            for i,c in enumerate(cells):
+                if c.value is None:continue
+                if c.data_type in ('f','e'):raise ValueError(name+': formulas/errors not accepted')
+                if not multi and i:raise ValueError(name+': multiple records not accepted')
+                put(records.setdefault(i,{}),key,c.value)
+        if multi:return [v for _,v in sorted(records.items())]
+        return records.get(0,{})
+    try:
+        j=read('01_PROJECT');j['geometry']=read('02_FOUNDATION')
+        j['equipment']=read('03_EQUIPMENT',True)
+        groups=read('04_GETA',True)
+        if groups:j['geometry']['groups']=groups
+        j['reinforcement']=read('05_REBAR',True)
+        j['detailing']=read('06_RULES');j['cad']=read('07_CAD')
+        for k,v in read('08_OUTPUT').items():
+            if k in j:raise ValueError('Duplicate output key '+k)
+            j[k]=v
+        return j
+    finally:w.close()

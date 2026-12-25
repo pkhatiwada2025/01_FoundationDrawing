@@ -2,8 +2,8 @@
   "schema_version": 4,
   "project": "日高賀張ソーラーファーム 北工区",
   "drawing_id": "FD-HDK",
-  "revision": "B01",
-  "verification_status": "UNVERIFIED REFERENCE; NOT FOR CONSTRUCTION",
+  "revision": "B02",
+  "verification_status": "DRAFT; NOT FOR CONSTRUCTION OR PROCUREMENT",
   "geometry": {
     "type": "geta",
     "length_mm": 6100,
@@ -36,7 +36,8 @@
         "count": 2,
         "clear_mm": 750
       }
-    ]
+    ],
+    "configuration": "D"
   },
   "equipment": [
     {
@@ -73,136 +74,176 @@
   ],
   "reinforcement": [
     {
-      "mark": "S1",
+      "mark": "B1",
       "shape": "slab_u",
       "axis": "X",
+      "role": "structural",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
+      "inside_bend_diameter_mm": 39,
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 63,
-      "side_clear_cover_mm": 43.5,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
       "distribution": {
-        "pitch_mm": 200
+        "positions_mm": [
+          100.0,
+          320.0,
+          540.0,
+          795,
+          980.0,
+          1200.0,
+          1420.0,
+          1605,
+          1860.0,
+          2080.0,
+          2300.0
+        ],
+        "pitch_mm": 300
       },
       "variants": [
         {
-          "z_from_bottom_mm": 69.5,
-          "leg_mm": 501,
+          "z_from_bottom_mm": 76.5,
+          "leg_mm": 180,
           "leg_direction": "up"
         },
         {
-          "z_from_top_mm": 69.5,
-          "leg_mm": 501,
+          "z_from_top_mm": 76.5,
+          "leg_mm": 180,
           "leg_direction": "down"
         }
       ]
     },
     {
-      "mark": "S2",
-      "shape": "slab_u",
+      "mark": "B2",
+      "shape": "slab_straight",
       "axis": "Y",
+      "role": "structural",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 63,
-      "side_clear_cover_mm": 43.5,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
       "distribution": {
-        "pitch_mm": 300
+        "pitch_mm": 240.0,
+        "start_offset_mm": 115.0,
+        "end_offset_mm": 115.0
       },
       "variants": [
         {
-          "z_from_bottom_mm": 82.5,
-          "leg_mm": 501,
-          "leg_direction": "up"
+          "z_from_bottom_mm": 89.5
         },
         {
-          "z_from_top_mm": 82.5,
-          "leg_mm": 501,
-          "leg_direction": "down"
+          "z_from_top_mm": 89.5
         }
       ]
     },
     {
-      "mark": "S3",
+      "mark": "G1C",
       "shape": "geta_cross",
       "axis": "Y",
+      "role": "structural",
+      "group": "G1",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 43.5,
-      "side_clear_cover_mm": 63,
-      "top_clear_cover_mm": 63,
-      "foot_z_from_base_bottom_mm": 120,
-      "foot_mm": 280,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 525.0,
+      "foot_mm": 120,
       "distribution": {
-        "start_offset_mm": 50,
-        "end_offset_mm": 150,
-        "pitch_mm": 300
-      },
-      "group": "G1"
+        "pitch_mm": 240.0,
+        "start_offset_mm": 85.0,
+        "end_offset_mm": 85.0
+      }
     },
     {
-      "mark": "S4",
+      "mark": "G1L",
       "shape": "geta_longitudinal",
       "axis": "X",
+      "role": "structural",
+      "group": "G1",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 63,
-      "side_clear_cover_mm": 75,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
       "variants": [
         {
-          "z_above_base_top_mm": 120
+          "z_above_base_top_mm": 100
         },
         {
-          "z_above_base_top_mm": 400
+          "z_above_base_top_mm": 350.0
         }
-      ],
-      "group": "G1"
+      ]
     },
     {
-      "mark": "S5",
+      "mark": "G2C",
       "shape": "geta_cross",
       "axis": "Y",
+      "role": "structural",
+      "group": "G2",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 43.5,
-      "side_clear_cover_mm": 63,
-      "top_clear_cover_mm": 63,
-      "foot_z_from_base_bottom_mm": 120,
-      "foot_mm": 280,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 525.0,
+      "foot_mm": 120,
       "distribution": {
-        "start_offset_mm": 50,
-        "end_offset_mm": 150,
+        "positions_mm": [
+          85.0,
+          330.0,
+          570.0,
+          810.0,
+          980.0
+        ],
         "pitch_mm": 300
-      },
-      "group": "G2"
+      }
     },
     {
-      "mark": "S6",
+      "mark": "G2L",
       "shape": "geta_longitudinal",
       "axis": "X",
+      "role": "structural",
+      "group": "G2",
       "diameter_mm": 13,
-      "grade": "SD295A",
+      "grade": "SD345",
       "unit_mass_kg_m": 0.995,
-      "bend_centerline_radius_mm": 20,
-      "end_clear_cover_mm": 63,
-      "side_clear_cover_mm": 75,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
       "variants": [
         {
-          "z_above_base_top_mm": 120
+          "z_above_base_top_mm": 100
         },
         {
-          "z_above_base_top_mm": 400
+          "z_above_base_top_mm": 350.0
         }
-      ],
-      "group": "G2"
+      ]
+    },
+    {
+      "mark": "AS1",
+      "role": "assembly",
+      "enabled": false,
+      "shape": "explicit",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "path_mm": [
+        [
+          120,
+          120,
+          200
+        ],
+        [
+          120,
+          120,
+          400
+        ]
+      ]
     }
   ],
   "cad": {
@@ -215,15 +256,25 @@
       "stone": "GRAVEL",
       "blinding": "DOTS"
     },
-    "font": "MS PGothic.ttf"
+    "font": "msgothic.ttc"
   },
   "site": "日高町",
   "snow_mm": 600,
   "fc": 21,
   "mix": "21-15-20",
   "sections": [
-    3350,
-    650
+    3250,
+    570
   ],
-  "include_rebar": true
+  "include_rebar": true,
+  "detailing": {
+    "profile_id": "FRDS-MLIT-R7-TRIAL",
+    "stock_length_mm": 12000,
+    "minimum_cover_mm": 60,
+    "parallel_clear_spacing_mm": 25
+  },
+  "reference_notes": [
+    "B02 illustrative geometry only. Diameters, pitch, cage shape, nominal cover, stock length and bending trial values are not approved design/fabrication values. No reference cut-length override.",
+    "Hidaka geometry unchanged; original C04 bar lengths/counts retained only in reference evidence. New demonstration cage deliberately not an exact C04 reproduction."
+  ]
 }

@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json, math, hashlib
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import numpy as np
 
 def num(v, name, lo=0, strict=False):
@@ -35,10 +35,20 @@ def positions(spec, limit, default_edge):
     else:
         a=num(spec.get("start_offset_mm",default_edge),"start_offset_mm")
         b=limit-num(spec.get("end_offset_mm",default_edge),"end_offset_mm")
-        vals=pitch_positions(a,b,num(spec["pitch_mm"],"pitch_mm",strict=True))
+        if "count" in spec:
+            n=spec["count"]
+            if type(n)!=int or not 1<=n<=5000 or b<a or (n>1 and b<=a):raise ValueError("Invalid distribution count/span")
+            vals=[(a+b)/2] if n==1 else list(np.linspace(a,b,n))
+        else:vals=pitch_positions(a,b,num(spec["pitch_mm"],"pitch_mm",strict=True))
     if vals[0]<0 or vals[-1]>limit:raise ValueError("Distribution outside member")
-    if "pitch_mm" in spec and any(b-a>float(spec["pitch_mm"])+1e-6 for a,b in zip(vals,vals[1:])):raise ValueError("Explicit spacing exceeds pitch")
-    if "minimum_center_spacing_mm" in spec and any(b-a<float(spec["minimum_center_spacing_mm"])-1e-6 for a,b in zip(vals,vals[1:])):raise ValueError("Distribution below stated minimum centre spacing")
+    if "pitch_mm" in spec:
+        pitch=num(spec["pitch_mm"],"pitch",strict=True)
+        if any(b-a>pitch+1e-6 for a,b in zip(vals,vals[1:])):raise ValueError("Explicit spacing exceeds pitch")
+        if "positions_mm" in spec and (vals[0]-default_edge>pitch+1e-6 or limit-default_edge-vals[-1]>pitch+1e-6):
+            raise ValueError("Explicit distribution leaves end gap greater than pitch; review positions after resize")
+    if "minimum_center_spacing_mm" in spec:
+        minimum=num(spec["minimum_center_spacing_mm"],"minimum centre spacing")
+        if any(b-a<minimum-1e-6 for a,b in zip(vals,vals[1:])):raise ValueError("Distribution below stated minimum centre spacing")
     return vals
 
 @dataclass(frozen=True)
@@ -50,15 +60,15 @@ class Box:
 @dataclass
 class Bar:
     mark:str; dia:float; grade:str; mass:float; radius:float; vertices:list; points:list; length:float
+    id:str=""; role:str="unclassified"; envelope_diameter:float=0.; segments:list=field(default_factory=list); chord_errors:list=field(default_factory=list)
 
-def fillet(vertices,r):
-    """Circular centreline fillets, using theoretical sharp intersection vertices.
-    Returns sampled path plus exact straight+arc length, independent of sampling."""
+def path_geometry(vertices,r):
+    """Return tangent line/arc segments, sampled path, per-chord sagitta, exact length."""
     p=np.asarray(vertices,dtype=float)
     if p.ndim!=2 or p.shape[1]!=3 or len(p)<2 or not np.all(np.isfinite(p)):raise ValueError("Bad bar path")
-    d=np.diff(p,axis=0); l=np.linalg.norm(d,axis=1)
+    d=np.diff(p,axis=0);l=np.linalg.norm(d,axis=1)
     if min(l)<1e-7:raise ValueError("Zero bar segment")
-    u=d/l[:,None]; trims=np.zeros(len(p)); bends={}
+    u=d/l[:,None];trims=np.zeros(len(p));bends={}
     if r<0:raise ValueError("Negative radius")
     for i in range(1,len(p)-1):
         theta=math.acos(float(np.clip(np.dot(u[i-1],u[i]),-1,1)))
@@ -66,19 +76,34 @@ def fillet(vertices,r):
         if theta>math.pi-1e-6:raise ValueError("180 degree reversal unsupported")
         if r<=0:raise ValueError("Bent paths require positive centreline radius")
         t=r*math.tan(theta/2);trims[i]=t
-        a=p[i]-t*u[i-1]; b=p[i]+t*u[i]
+        a=p[i]-t*u[i-1];b=p[i]+t*u[i]
         n=(u[i]-math.cos(theta)*u[i-1])/math.sin(theta)
-        center=a+r*n
-        radial=(a-center)/r
-        points=[center+r*(math.cos(theta*k/12)*radial+math.sin(theta*k/12)*u[i-1]) for k in range(13)]
-        points[-1]=b
-        bends[i]=(theta,points)
+        center=a+r*n;radial=(a-center)/r
+        # Arc subdivision chosen by sagitta, capped at 0.01 mm AND ≥12 samples.
+        maxstep=2*math.acos(max(-1,min(1,1-.01/r)))
+        steps=max(12,math.ceil(theta/maxstep)) if maxstep>0 else 12
+        if steps>2000:raise ValueError("Excessively large bend radius")
+        pts=[center+r*(math.cos(theta*k/steps)*radial+math.sin(theta*k/steps)*u[i-1]) for k in range(steps+1)]
+        pts[-1]=b
+        bends[i]=(theta,center,pts,r*(1-math.cos(theta/(2*steps))))
     if any(trims[i]+trims[i+1]>=l[i]-1e-7 for i in range(len(l))):raise ValueError("Bend radius too large for segment")
-    out=[p[0]]
-    for i in range(1,len(p)-1):out.extend(bends[i][1] if i in bends else [p[i]])
-    out.append(p[-1])
-    length=float(sum(l)-2*sum(trims)+sum(r*theta for theta,_ in bends.values()))
-    return [tuple(map(float,x)) for x in out],length
+    arr=lambda q:tuple(map(float,q))
+    path=[arr(p[0])];segments=[];err=[]
+    for i in range(1,len(p)):
+        end=bends[i][2][0] if i in bends else p[i]
+        start=path[-1]
+        if math.dist(start,end)>1e-7:
+            segments.append(dict(kind="straight",start=start,end=arr(end),length_mm=math.dist(start,end)))
+            path.append(arr(end));err.append(0.)
+        if i in bends:
+            theta,center,pts,sag=bends[i]
+            segments.append(dict(kind="arc",start=arr(pts[0]),end=arr(pts[-1]),center=arr(center),mid=arr(center+r*(math.cos(theta/2)*(pts[0]-center)/r+math.sin(theta/2)*u[i-1])),angle_deg=math.degrees(theta),radius_mm=r,length_mm=r*theta))
+            path.extend(arr(q) for q in pts[1:]);err.extend([sag]*(len(pts)-1))
+    return segments,path,err,sum(q['length_mm'] for q in segments)
+
+def fillet(vertices,r):
+    _,pts,_,l=path_geometry(vertices,r)
+    return pts,l
 
 def build(job):
     if job.get("schema_version")!=4:raise ValueError("schema_version must be 4")
@@ -135,10 +160,14 @@ def build(job):
         actual=hashlib.sha256(json.dumps({"geometry":g,"reinforcement":job.get("reinforcement",[])},sort_keys=True,separators=(",",":")).encode()).hexdigest()
         if job.get("reference_detail_sha256")!=actual:
             raise ValueError("Reference cutting lengths are locked to original geometry AND reinforcement; remove them and reference_count or enter independently checked values and update reference_detail_sha256. Actual hash: "+actual)
+    from .rules import load_profile,prepare_family,trial_checks
+    profile,profile_hash=load_profile(job)
+    job["reinforcement"]=[f for raw in job.get("reinforcement",[]) if (f:=prepare_family(raw,profile)) is not None]
     for f in job.get("reinforcement",[]):
         mark=str(f["mark"]).strip()
         if not mark or mark in marks:raise ValueError("Missing/duplicate bar mark")
         marks.add(mark);dia=num(f["diameter_mm"],mark+" diameter",strict=True);mass=num(f["unit_mass_kg_m"],mark+" unit mass",strict=True);grade=str(f["grade"])
+        env=f["envelope_diameter_mm"]
         r=num(f.get("bend_centerline_radius_mm",0),mark+" centreline bend radius")
         if r and r<=dia/2:raise ValueError(f"{mark}: radius must exceed bar radius")
         paths=[]; kind=f["shape"]; axis=f.get("axis","X")
@@ -152,6 +181,10 @@ def build(job):
             if vals[0]<default-1e-7 or vals[-1]>across-default+1e-7:raise ValueError(f"{mark}: side clear cover conflict")
             def xyz(a,b,z):return (a,b,z) if axis=="X" else (b,a,z)
             for v in f["variants"]:
+                if "distribution" in v:
+                    vals=positions(v["distribution"],across,default)
+                    if vals[0]<default-1e-7 or vals[-1]>across-default+1e-7:raise ValueError(f"{mark}: variant side clear cover conflict")
+                else:vals=positions(cross,across,default)
                 z=num(v["z_from_bottom_mm"],"z from bottom") if "z_from_bottom_mm" in v else T-num(v["z_from_top_mm"],"z from top")
                 leg=num(v["leg_mm"],"leg length",strict=True) if kind=="slab_u" else 0
                 sign=1 if v.get("leg_direction","up")=="up" else -1
@@ -170,10 +203,8 @@ def build(job):
                 b=Box(orig.name,0,0,T,span,width,orig.H,"geta")
                 def local(points):
                     return [(orig.x+(v if swap else u),orig.y+(u if swap else v),h) for u,v,h in points]
-                if kind=="geta_cross":
-                    vals=positions(f["distribution"],span,endedge)
-                    if vals[0]<endedge-1e-7 or vals[-1]>span-endedge+1e-7:raise ValueError("Geta end clear cover conflict")
-                elif span<=2*edge:raise ValueError("Geta too short")
+                vals=positions(f["distribution"],span,endedge)
+                if vals[0]<endedge-1e-7 or vals[-1]>span-endedge+1e-7:raise ValueError("Geta end clear cover conflict")
                 cy=num(f["side_clear_cover_mm"],"side cover")+dia/2
                 ztop=T+b.H-num(f["top_clear_cover_mm"],"top cover")-dia/2
                 zb=num(f["foot_z_from_base_bottom_mm"],"foot elevation")
@@ -192,10 +223,7 @@ def build(job):
                 b=Box(orig.name,0,0,T,span,width,orig.H,"geta")
                 def local(points):
                     return [(orig.x+(v if swap else u),orig.y+(u if swap else v),h) for u,v,h in points]
-                if kind=="geta_cross":
-                    vals=positions(f["distribution"],span,endedge)
-                    if vals[0]<endedge-1e-7 or vals[-1]>span-endedge+1e-7:raise ValueError("Geta end clear cover conflict")
-                elif span<=2*edge:raise ValueError("Geta too short")
+                if span<=2*edge:raise ValueError("Geta too short")
                 cy=num(f["side_clear_cover_mm"],"side cover")+dia/2
                 if b.B<=2*cy:raise ValueError("Geta too narrow")
                 for q in f["variants"]:
@@ -215,20 +243,20 @@ def build(job):
         if len(paths)+len(inventory)>5000:raise ValueError("Draft model limited to 5000 physical bars")
         fl=[]
         for verts in paths:
-            sample,length=fillet(verts,r)
+            segments,sample,chord_errors,length=path_geometry(verts,r)
             # dense segments + radius bounds; conservative union coverage check
             for a,b in zip(sample,sample[1:]):
                 a=np.asarray(a);b=np.asarray(b)
                 for t in np.linspace(0,1,max(2,int(np.linalg.norm(b-a)/50)+2)):
-                    x,y,z=a+t*(b-a);rad=dia/2; tol=1e-5
+                    x,y,z=a+t*(b-a);rad=env/2; tol=1e-5
                     if x<rad-tol or x>L-rad+tol or y<rad-tol or y>B-rad+tol or z<rad-tol:raise ValueError(f"{mark}: bar outside concrete [x,y,z]={x:.1f},{y:.1f},{z:.1f}")
                     if z+rad>T+tol and not any(bb.x+rad-tol<=x<=bb.x+bb.L-rad+tol and bb.y+rad-tol<=y<=bb.y+bb.B-rad+tol and z+rad<=T+bb.H+tol for bb in beams):raise ValueError(f"{mark}: bar outside geta near {x:.1f},{y:.1f},{z:.1f}")
             sig=tuple(tuple(round(a,5) for a in v) for v in verts)
             if sig in seen or sig[::-1] in seen:raise ValueError(f"{mark}: duplicate physical path")
             seen.add(sig)
-            inventory.append(Bar(mark,dia,grade,mass,r,verts,sample,length));fl.append(length)
+            inventory.append(Bar(mark,dia,grade,mass,r,verts,sample,length,f"{mark}-{len(fl)+1:04d}",f["role"],env,segments,chord_errors));fl.append(length)
         def shape_key(path):
-            return tuple(round(math.dist(a,b),4) for a,b in zip(path,path[1:]))
+            return tuple(round(math.dist(a,b),4) for i,a in enumerate(path) for b in path[i+1:])
         if any(shape_key(path)!=shape_key(paths[0]) for path in paths):raise ValueError(mark+": different segments require separate marks")
         if max(fl)-min(fl)>0.01:raise ValueError(f"{mark}: non-identical centreline lengths; assign separate marks")
         cut=f.get("reference_cut_length_mm")
@@ -238,6 +266,13 @@ def build(job):
         if cut is not None and abs(cut-fl[0])>0.5:warnings.append(f"{mark}: reference cut length {cut:.1f} differs from centreline {fl[0]:.1f} mm; confirm fabrication convention.")
         expected=f.get("reference_count")
         if expected is not None and int(expected)!=len(fl):warnings.append(f"{mark}: generated count {len(fl)} differs from reference {expected}.")
-        schedule.append(dict(mark=mark,shape=kind,diameter_mm=dia,grade=grade,centerline_radius_mm=r,centerline_mm=round(fl[0],3),cut_length_mm=round(used,3),length_source=source,count=len(fl),unit_mass_kg_m=mass,weight_kg=used*len(fl)*mass/1000))
+        schedule.append(dict(mark=mark,role=f["role"],shape=kind,diameter_mm=dia,grade=grade,centerline_radius_mm=r,centerline_mm=fl[0],cut_length_mm=used,length_source=source,count=len(fl),unit_mass_kg_m=mass,weight_kg=used*len(fl)*mass/1000))
     if not inventory:warnings.append("No reinforcement provided. Do not interpret as approved unreinforced design.")
-    return dict(job=job,L=L,B=B,T=T,GL=GL,frost=frost,concrete=concrete,sub=sub,equipment=equipment,bars=inventory,schedule=schedule,warnings=warnings)
+    m=dict(job=job,L=L,B=B,T=T,GL=GL,frost=frost,concrete=concrete,sub=sub,equipment=equipment,bars=inventory,schedule=schedule,warnings=warnings)
+    from .validation import screen
+    m["rule_profile"]={k:profile[k] for k in ("id","revision","status","source")}
+    m["rule_profile"]["sha256"]=profile_hash
+    m["checks"]=screen(m)+trial_checks(m,profile)
+    for c in m["checks"]:
+        if c["status"]=="FAIL":warnings.append("FAIL: "+c["check"]+(" "+c["mark"] if c.get("mark") else "")+"; draft only.")
+    return m

@@ -1,0 +1,22 @@
+{
+  "id": "FRDS-MLIT-R7-TRIAL",
+  "revision": "0.1",
+  "status": "PROVISIONAL_REFERENCE_ONLY",
+  "source": "Foundation Reinforcement Detailing Standard V0.1, 2026-12-25; MLIT Public Building Construction Standard Specification R7, Ch.5",
+  "source_url": "https://www.mlit.go.jp/gobuild/kenchiku_hyoushi.html",
+  "applicability": "Trial geometry reference, not approved for standalone BESS. No automatic structural design. Material grade mapping must be approved.",
+  "materials": {
+    "D13": {"unit_mass_kg_m": 0.995, "nominal_area_mm2": 126.7, "geometry_d_mm": 13, "status": "REFERENCE_TRIAL; verify adopted JIS G 3112 and mill data"}
+  },
+  "bends": [
+    {"grades": ["SD295", "SD345"], "min_d": 1, "max_d": 16, "inside_multiplier": 3, "source": "MLIT Table 5.3.1"},
+    {"grades": ["SD295", "SD345"], "min_d": 19, "max_d": 38, "inside_multiplier": 4, "source": "MLIT Table 5.3.1"},
+    {"grades": ["SD390"], "min_d": 19, "max_d": 38, "inside_multiplier": 5, "source": "MLIT Table 5.3.1"}
+  ],
+  "ordinary_hook_extension_multiplier": {"90": 8, "135": 6, "180": 4},
+  "anchorage_examples": {"grade": "SD345", "fc_N_mm2": [24, 27], "L1": 40, "L1h": 30, "L2": 35, "L2h": 25, "source": "MLIT Table 5.3.4; L2 requires applicable splitting conditions; no automatic selection"},
+  "cover_reference": {"soil_contact_foundation_min_mm": 60, "source": "MLIT Table 5.3.6; applicability/exposure to be confirmed, blinding excluded"},
+  "clear_spacing_reference": {"absolute_mm": 25, "aggregate_factor": 1.25, "mean_d_factor": 1.5, "source": "MLIT 5.3.5(4), applicable adjacent ordinary bars only"},
+  "stock_length_mm": null,
+  "rounding": {"display_mm": 2, "cut_increment_mm": null, "note": "Full precision geometric lengths. No inferred fabrication rounding."}
+}

@@ -45,7 +45,24 @@ def resolve(raw):
         for k,dim in [('x','length_mm'),('y','width_mm')]:
             g[dim]=max(q[k+'_mm']+q[dim] for q in eq)+num(g['margin_'+k+'_mm'],'end margin')
         j.setdefault('reference_notes',[]).append('Envelope-based plan dimensions only. Engineer must check support footprint and capacity.')
-    groups=g.get('groups',[])
+    preset=g.get('configuration')
+    if preset not in (None,'A','B','C','D'):raise ValueError('Configuration must be A, B, C or D')
+    if preset=='A' and (g.get('groups') or g.get('geta') or g.get('rail_rows')):raise ValueError('Type A cannot contain geta')
+    if preset in ('B','C') and g.get('rail_rows'):
+        if g.get('groups') or g.get('geta'):raise ValueError('Provide rail_rows OR explicit groups/legacy geta')
+        rr=g['rail_rows'];n=count(rr.get('row_count',1))
+        if preset=='B' and n!=1 or preset=='C' and n<2:raise ValueError('Type B: one rail row; Type C: multiple rows')
+        axis=rr.get('axis','X')
+        if axis not in ('X','Y'):raise ValueError('Rail axis')
+        along='length_mm' if axis=='X' else 'width_mm'
+        start=num(rr.get('start_offset_mm',0),'rail start')
+        stop=num(rr.get('end_offset_mm',0),'rail end')
+        length=g[along]-start-stop
+        groups=[]
+        for i in range(n):
+            trans=num(rr['transverse_start_mm'],'rail transverse start')+i*num(rr.get('row_pitch_mm',0),'rail row pitch',strict=n>1)
+            groups.append(dict(id='G'+str(i+1),axis=axis,x_mm=start if axis=='X' else trans,y_mm=trans if axis=='X' else start,length_mm=length,width_mm=rr['width_mm'],height_mm=rr['height_mm'],count=rr.get('rails_per_row',2),clear_mm=rr['clear_mm']))
+    else:groups=g.get('groups',[])
     if groups and g.get('geta'):raise ValueError('Use groups OR legacy geta')
     if not groups:
         groups=[dict(id=f'G{i+1}',axis='X',x_mm=0,y_mm=b['offset_y_mm'],length_mm=g['length_mm'],width_mm=b['width_mm'],height_mm=b['height_mm']) for i,b in enumerate(sorted(g.get('geta',[]),key=lambda b:b['offset_y_mm']))]
@@ -59,7 +76,9 @@ def resolve(raw):
             step=i*(width+num(b.get('clear_mm',0),'clear'))
             along=axis=='X'
             parts.append(dict(id=f'{name}:{i+1}',group=name,axis=axis,x=num(b['x_mm'],'x')+(0 if along else step),y=num(b['y_mm'],'y')+(step if along else 0),dx=length if along else width,dy=width if along else length,height=height))
+    if preset in ('B','C','D') and not parts:raise ValueError('Geta preset requires supports')
     j['members']=parts
+    j['foundation_configuration']=preset or ('A' if not parts else 'D')
     for i,f in enumerate(j.get('reinforcement',[]),1):
         f.setdefault('mark',f'S{i}')
         for v in f.get('variants',[]):

@@ -1,6 +1,7 @@
 """CLI for offline drafting. Creates new output directories only."""
 import argparse,csv,json,sys,shutil,tempfile
 from pathlib import Path
+from dataclasses import asdict
 import ezdxf
 from inputs import load_job
 from core.model import build,fillet
@@ -22,6 +23,11 @@ def summary(job,m):
 def run(args):
     p=Path(args.input).resolve();job=load_job(p,args.extension);m=build(job);report=summary(m['job'],m)
     report['quantities']=quantities(m)
+    report['configuration']=m['job']['foundation_configuration']
+    report['rule_profile']=m['rule_profile']
+    report['checks']=m['checks']
+    report['screen_failures']=sum(c['status']=='FAIL' for c in m['checks'])
+    report['unverified_checks']=sum(c['status']=='NOT_CHECKED' for c in m['checks'])
     report['bends']={a["mark"]:bends(next(b for b in m["bars"] if b.mark==a["mark"])) for a in m["schedule"]}
     report['warnings']+=['Check all cut planes, projected overlaps, cover and letter sizes. Model is not structurally verified.']
     if not m['bars']:report['total_rebar_kg']=None
@@ -33,6 +39,8 @@ def run(args):
         report['reference_only_C04_kg']=601.0994
         report['warnings'].append('C04 reference 601.0994 kg. This trial cage is illustrative and does not reproduce C04. Do not order steel.')
     if args.validate:return report
+    if report['screen_failures'] and not args.allow_invalid_draft:
+        raise ValueError('Detailing screen FAIL. Run --validate for evidence; only use --allow-invalid-draft for explicit review of failed trial geometry.')
     out=Path(args.output).resolve()
     if out.exists():raise FileExistsError(f"Output folder exists; choose a NEW path: {out}")
     out.parent.mkdir(parents=True,exist_ok=True)
@@ -52,19 +60,26 @@ def run(args):
         if args.mode in ("all","3d"):
             name="03_Model_3D.dxf";render3d(job,m,temp/name,args.template);files[name]=audit(temp/name)
         report["dxf_entity_counts"]=files
-        fields=["mark","shape","diameter_mm","grade","centerline_radius_mm","centerline_mm","cut_length_mm","length_source","count","unit_mass_kg_m","weight_kg"]
+        report["paper_layouts"]={}
+        for name in files:
+            d=ezdxf.readfile(temp/name)
+            report["paper_layouts"][name]=[{"name":l.name,"entities":len(l),"viewports":len(l.query("VIEWPORT"))} for l in d.layouts if l.name!='Model']
+        fields=["mark","role","shape","diameter_mm","grade","centerline_radius_mm","centerline_mm","cut_length_mm","length_source","count","unit_mass_kg_m","weight_kg"]
         with (temp/"04_Bar_schedule.csv").open("w",encoding="utf-8-sig",newline="") as f:
             wr=csv.DictWriter(f,fieldnames=fields);wr.writeheader();wr.writerows(m["schedule"])
         with (temp/"05_Bar_shapes.csv").open("w",encoding="utf-8-sig",newline="") as f:
-            wr=csv.writer(f);wr.writerow(["mark","sharp_corner_segment_lengths_mm","bend_centerline_radius_mm","note"])
-            import math
+            wr=csv.writer(f);wr.writerow(["mark","role","straight_tangent_mm","arc_angle_length_mm","bend_centerline_radius_mm","inside_diameter_mm","centreline_mm","cut_length_mm","length_source"])
             for a in m["schedule"]:
                 b=next(b for b in m["bars"] if b.mark==a["mark"])
-                wr.writerow([b.mark,"; ".join(f"{math.dist(x,y):.3f}" for x,y in zip(b.vertices,b.vertices[1:])),b.radius,"Theoretical corner-to-corner lengths; verify fabrication convention"])
+                lines,arcs=bends(b)
+                wr.writerow([b.mark,b.role,json.dumps(lines),json.dumps(arcs),b.radius,2*b.radius-b.dia if arcs else None,b.length,a['cut_length_mm'],a['length_source']])
         with (temp/"06_Bar_inventory.csv").open("w",encoding="utf-8-sig",newline="") as f:
-            wr=csv.writer(f);wr.writerow(["mark","instance","diameter_mm","centreline_mm","theoretical_xyz_vertices_mm"])
-            for i,b in enumerate(m["bars"],1):wr.writerow([b.mark,i,b.dia,round(b.length,3),json.dumps(b.vertices)])
+            wr=csv.writer(f);wr.writerow(["mark","instance","role","diameter_mm","centreline_mm","theoretical_xyz_vertices_mm","exact_segments_json"])
+            for b in m["bars"]:wr.writerow([b.mark,b.id,b.role,b.dia,b.length,json.dumps(b.vertices),json.dumps(b.segments)])
         (temp/"07_Job_snapshot.json").write_text(json.dumps(job,ensure_ascii=False,indent=2),encoding="utf-8")
+        physical={k:[asdict(b) for b in m[k]] for k in ('concrete','sub','equipment','bars')}
+        physical.update(configuration=report['configuration'],rule_profile=m['rule_profile'],units='mm',status=report['status'],schedule=m['schedule'])
+        (temp/"09_Physical_model.json").write_text(json.dumps(physical,ensure_ascii=False,indent=2),encoding="utf-8")
         (temp/"08_Verification_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
         temp.rename(out)
     except BaseException:
@@ -79,11 +94,14 @@ def main():
     ap.add_argument("--template",help="Optional approved empty modelspace DXF, mm (copy, never modified)")
     ap.add_argument("--mode",choices=["all","2d","3d","foundation","rebar"],default="all")
     ap.add_argument("--validate",action="store_true",help="Check geometry and print summary only")
-    ap.add_argument('--sheets',choices=['combined','separate','both'],default='separate')
+    ap.add_argument('--sheets',choices=['combined','separate','both'],default='combined')
     ap.add_argument('--no-3d-bars',action='store_true')
+    ap.add_argument('--allow-invalid-draft',action='store_true',help='Export failed geometry for review only; never construction')
     ap.add_argument('--details',action='store_true')
     args=ap.parse_args()
-    try:print(json.dumps(run(args),ensure_ascii=False,indent=2))
+    try:
+        r=run(args);print(json.dumps(r,ensure_ascii=False,indent=2))
+        if args.validate and r["screen_failures"]:return 2
     except Exception as e:print(f"FAILED — {e}",file=sys.stderr);return 1
     return 0
 if __name__=="__main__":raise SystemExit(main())

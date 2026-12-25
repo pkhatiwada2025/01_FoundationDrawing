@@ -16,6 +16,11 @@ public class FoundationAnnotation {
             AllowNegative=false, AllowZero=false });
         if (prompt.Status!=PromptStatus.OK) return;
         int n=prompt.Value;
+        // Combined files contain several regions with distinct scales. Never
+        // bulk-annotate all model-space entities at one denominator.
+        var selection=ed.GetSelection(new PromptSelectionOptions {
+            MessageForAdding="\nSelect FND text/dimensions/leaders from ONE model region: " });
+        if(selection.Status!=PromptStatus.OK)return;
         using(var tx=db.TransactionManager.StartTransaction()) {
             var table=(BlockTable)tx.GetObject(db.BlockTableId,OpenMode.ForRead);
             var space=(BlockTableRecord)tx.GetObject(table[BlockTableRecord.ModelSpace],OpenMode.ForRead);
@@ -34,11 +39,14 @@ public class FoundationAnnotation {
                     throw new InvalidOperationException("Inconsistent scale");
                 db.Cannoscale=context;
                 int count=0;
-                foreach(ObjectId id in space) {
+                foreach(ObjectId id in selection.Value.GetObjectIds()) {
                     var ent=tx.GetObject(id,OpenMode.ForRead) as Entity;
-                    if(ent==null || !ent.Layer.StartsWith("FND-"))continue;
+                    if(ent==null || ent.OwnerId!=space.ObjectId || !ent.Layer.StartsWith("FND-"))continue;
                     if(!(ent is Dimension || ent is DBText || ent is Leader || ent is MLeader))continue;
                     if(ent.Annotative==AnnotativeStates.NotApplicable)continue;
+                    if(ent is Dimension dim && dim.DimensionStyle!=styles["FND-MM-"+n] &&
+                       (!styles.Has("Equipment-"+n) || dim.DimensionStyle!=styles["Equipment-"+n]))
+                        throw new InvalidOperationException("Mixed dimension scales in selection");
                     ent.UpgradeOpen();
                     if(ent.Annotative!=AnnotativeStates.True)
                         ent.Annotative=AnnotativeStates.True;

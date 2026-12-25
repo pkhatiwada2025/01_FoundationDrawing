@@ -1,53 +1,96 @@
-# Foundation Drawer V4.0 Beta-01
+# Foundation Drawer V4.0 Beta-02
 
-Engineering review build • Windows 64-bit Python 3.12 • millimetres • 25 December 2026
+**基礎図自動作成（検討用・施工不可）** — engineering review release, 25 December 2026
 
-**検討用・施工不可**. Use the demonstration drawings to evaluate CAD output. No foundation capacity, detailing compliance, embedment, anchorage, frost protection or fabrication approval is performed. Read docs/Benchmarks.md before using any schedule. The generated geometry is independent of any active AutoCAD drawing.
+Beta-02 extends Beta-01's modular Python system. It generates full-size 2D geometry, paper-space layouts, shared 3D concrete/equipment/rebar geometry, exact centreline schedules and bending diagrams. It is not a structural design program or a fabrication/ordering system. All outputs are marked draft; a geometric screen is not engineering approval.
 
-## First review without installation
+## 1. Review before installing
 
-1. Open samples/Hidaka/01_Foundation.png and 02_Reinforcement.png. These are offline DXF renders using Noto Sans CJK JP as a substitute. Inspect 00_Combined.dxf in AutoCAD via the 01_基礎図 and 02_配筋図 layouts.
-2. Open 03_Model_3D.dxf separately in an isometric view. Freeze FND-CONC and FND-EQUIP to see the mesh bars. The dashed expansion envelope is a display solid in 3D.
-3. Check the 08_Verification_report.json warnings next to the schedule and the coverage matrix in docs/Coverage.md. The Hidaka trial cage differs from C04. Otaru's reference cuts differ from the computed centreline lengths.
+Open `samples/Hidaka/01_Foundation.png`, `02_Reinforcement.png` and the three `03_Bending_*.png` previews. In AutoCAD, open `00_Combined.dxf` and switch between the foundation, reinforcement and bending layouts. Each region is drawn at 1:1 in model space; the A3 frame, title block, attributes and tables are in paper space. The 3D DXF is separate; its origin is the physical foundation datum.
 
-## Install alongside legacy
+Four fixtures are provided:
 
-Extract the ZIP so that the new directory is directly under your V4 worktree. Keep the existing root scripts, .git file and legacy main worktree intact. Check that the target subdirectory does not already exist. These commands assume PowerShell in the worktree.
+| Type | Sample directory | Editable input |
+| --- | --- | --- |
+| A — flat slab (ベタ基礎) | Flat | `Foundation_Input_Beta02_A_Flat.xlsx` |
+| B — one full-length rail set (標準ゲタ) | Otaru | `Foundation_Input_Beta02_B_Otaru.xlsx` |
+| C — multiple regular equipment/rail rows | Grid | `Foundation_Input_Beta02_C_Grid.xlsx` |
+| D — mixed independent rail groups | Hidaka | `Foundation_Input_Beta02_D_Hidaka.xlsx` |
 
-    Set-Location C:\Work_Pramod\00_MyCodes\01_FoundationDrawing_V4
-    git branch --show-current
-    git status --short
-    Set-Location .\FoundationDrawer_V4
-    py -3.12 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m unittest discover -s tests -v
-    .\.venv\Scripts\python.exe main.py --input examples\Foundation_Input_V4.xlsx --validate
-    .\.venv\Scripts\python.exe main.py --input examples\Foundation_Input_V4.xlsx --output outputs\Hidaka01 --sheets both --details
+Each equivalent JSON is in `examples/`. The Hidaka and Otaru concrete geometry benchmarks are retained, but **their reinforcement is deliberately revised illustrative geometry**, not the approved existing drawing's cage. Do not order steel from the sample schedules.
 
-RunTrial.ps1 runs the tests and makes a timestamped trial after installation if local script policy permits. Use the explicit commands otherwise. Each run requires a new output directory. No need to start AutoCAD for generation. Use the V4 subfolder as current directory for all commands. Verify feature/v4-foundation-drawer before staging. No commits, tags or pushes are included. This package contains company data, including logo geometry, a legacy workbook and reference inputs. Use approved storage. Review files individually before staging and keep samples and local files out of Git.
+## 2. Install next to Beta-01
 
-## Other runs
+This ZIP has a new root folder, `FoundationDrawer_V4_Beta02`. Extract directly under the V4 Git worktree; leave Beta-01, legacy files and the worktree's `.git` pointer alone. No commit, push, tag, deletion or change to your existing repository was performed. Inspect the ZIP and keep company reference inputs/outputs only in authorized storage. The included `.gitignore` excludes outputs, sample DWGs/DXFs and local environments by default; check your company's policy before tracking examples or company logo/template data.
 
-    .\.venv\Scripts\python.exe main.py --input examples\Otaru.json --mode 2d --sheets combined --output outputs\Otaru01
-    .\.venv\Scripts\python.exe main.py --input examples\Grid.json --mode 3d --no-3d-bars --output outputs\Grid01
-    .\.venv\Scripts\python.exe main.py --input examples\Legacy.xlsx --extension examples\legacy_extension_DRAFT.json --template templates\SS_A3_mm.dxf --output outputs\Legacy01
-    .\.venv\Scripts\python.exe main.py --input examples\flat_slab_DRAFT.json --mode foundation --output outputs\Flat01
+Open PowerShell:
 
-Modes are all, 2d, foundation, rebar, 3d. Sheets are separate (default), combined or both. --details adds a supplemental actual-size centreline review DXF to runs that include rebar. --validate checks model data only. Run generation for sheet capacity checks. Use a blank mm DXF for --template. It must have empty model space. Keep the supplied template's reserved block names and use the supplied seed first. Native DWG and annotative steps are in docs/WindowsCAD.md.
+```powershell
+Set-Location C:\Work_Pramod\00_MyCodes\01_FoundationDrawing_V4
+git branch --show-current
+git status --short
+Set-Location .\FoundationDrawer_V4_Beta02
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe main.py --input examples\Foundation_Input_Beta02_D_Hidaka.xlsx --validate
+.\.venv\Scripts\python.exe main.py --input examples\Foundation_Input_Beta02_D_Hidaka.xlsx --output outputs\Hidaka01
+```
 
-## Editing a job
+Use a new output folder for every run. `RunTrial.ps1` executes tests and generates a new timestamped Hidaka case (subject to your local script execution policy). The CLI and DXF generation do not require AutoCAD.
 
-Copy examples/Foundation_Input_V4.xlsx to local/ or start from a JSON example. Edit column C on Project, Groups, Equipment, Bars and CAD. Keep keys in B, order adjacent indexes from zero and enter direct values only. Do not add formulas. Excel and Hidaka.json are equivalent inputs. A different shape or more families is easiest to define in JSON. The workbook is a typed input form, and the Python engine computes all outputs. Numeric fields require real numbers. Enter booleans as TRUE/FALSE. After editing, close Excel, validate and generate a fresh revision. Never infer an approved detail from a sample.
+## 3. Other commands
 
-- Origin is the lower left underside of the slab. X and Y increase in plan. Z is positive upward. GL = slab thickness minus base_top_above_gl_mm. Optional geometry.fh_above_gl_mm is a signed separate FH relative to GL. Omit it if unknown. Snow and frost inputs must be confirmed for each site.
-- geometry.type = flat or geta. mode = foundation or custom for explicit dimensions, equipment for bounding plan from equipment coordinates plus positive-end margin_x_mm and margin_y_mm. Lower margins follow the origin offsets. Thickness, levels and supports remain explicit. A reserved space contributes to the envelope. This is preliminary geometric sizing only.
-- Each geometry.groups entry has id, axis X or Y, x_mm, y_mm, length_mm along axis, width_mm across it, height_mm, count and clear_mm. Members repeat in the positive transverse direction. Contact/overlap between members is rejected. Use nonoverlapping rectangular members only. Legacy geta offsets are near edges.
-- equipment uses x_mm, y_mm after orthogonal rotation about the local footprint and normalization to its bounding corner. Local anchors use pre-rotation x_mm, y_mm and diameter_mm. Set group for support association, rows/cols and gap_x_mm/gap_y_mm for repeats. z_mm overrides top elevation. Check actual bearing rails, load paths, vendor tolerances, all anchor edges and penetrations independently. No anchor solids. Expansion spaces must be marked reserved. Only envelopes in this beta.
-- sections contains one or two distinct X distances inside the slab. Select actual critical stations and inspect whether transverse bars lie on those planes. The sample A-A/B-B locations are drafting choices. Orthographic views collapse depth. Intersections are symbolized by circles even on oblique portions. Inspect group alignment and hidden lines manually.
-- Bars use explicit sizes, mass per metre and centrelines. See docs/PrototypeFields.md for the retained bar fields. For geta_cross and geta_longitudinal, set group to restrict a family. Distributions measure from the group start. Assign different marks to distinct shapes or lengths. Marks default to S1... if omitted. A changed reference fixture requires clearing reference locks and all reference cuts/counts before independent review. Do not regenerate the hash merely to suppress an error.
-- cad.scale is a fixed denominator. Remove it to enable automatic selection with minimum_scale. cad.offset, dim_text and arrow are in paper mm. cad.dots controls section circles. cad.text maps exact Japanese strings to display overrides. cad.layers maps FND layer names to [ACI, lineweight in hundredths of mm]. cad.hatches uses blinding, stone and optional blinding_scale, stone_scale. include_rebar controls 3D meshes only. Legacy extension legacy_scale converts selected old dimension settings from model mm. Legacy REBAR values and reversed concrete note keys are deliberately excluded.
-- Sheets support six bar marks, two X sections and four specification tables. Larger cases require manual splitting. Outputs are regenerated from inputs. Manual CAD edits are not imported back. The table manifest links to one unmodified DXF only.
+```powershell
+.\.venv\Scripts\python.exe main.py --input examples\Foundation_Input_Beta02_B_Otaru.xlsx --output outputs\Otaru01
+.\.venv\Scripts\python.exe main.py --input examples\Grid.json --output outputs\Grid01 --sheets both
+.\.venv\Scripts\python.exe main.py --input examples\flat_slab_DRAFT.json --output outputs\Flat01
+.\.venv\Scripts\python.exe main.py --input examples\Hidaka.json --output outputs\HDK3D --mode 3d --no-3d-bars
+.\.venv\Scripts\python.exe main.py --input examples\Legacy.xlsx --extension examples\legacy_extension_DRAFT.json --validate
+```
 
-## Source map
+- Default `--mode all`: combined 2D + separate 3D. Modes: `all`, `2d`, `3d`, `foundation`, `rebar`. `--sheets separate` or `both` creates optional separate foundation/rebar outputs. Bending layouts are included in the rebar/combined DXF; `--details` additionally exports a standalone detail DXF.
+- `--validate` runs model checks without drawing, prints evidence and exits 2 if a screen has a definite FAIL. Normal generation refuses definite screen failures. `--allow-invalid-draft` is explicitly for reviewing failed trial geometry, never to issue a drawing. Missing engineering inputs remain NOT_CHECKED and are not equivalent to a PASS.
+- `--template templates\SS_A3_mm.dxf` uses a clean mm seed; model space must be empty. Default creates a fresh DXF. Actual company DWT, CTB, PC3 and annotate contexts require local AutoCAD acceptance. See `docs/WindowsCAD.md`.
 
-main.py handles generation, audit and atomic publication. inputs.py reads workbooks and JSON. core/layout.py resolves arrangements. core/model.py constructs the physical inventory and applies geometry checks. core/quantities.py calculates quantities and bend reconciliation. drawing/{sheet,views,rebar,tables,render,cad}.py handle sheet placement, views, details, tables, output and DXF primitives respectively. backends/autocad.py and native/ are optional Windows-only tools. standards/frame.json holds extracted frame and logo primitives. make_template.py builds a fresh seed and refuses to overwrite one. style_audit.py inventories a DXF. tests/test_v4.py covers the offline cases.
+## 4. Editing inputs
+
+Copy the closest configuration workbook to a new local project file; change typed inputs in columns D onward, keep field keys in B and descriptions in C. Each equipment, independent geta group or bar mark is a separate column. For standard B/C, set repeat row parameters rather than defining groups individually. Blank optional values are omitted. No formulas in these input forms; the Python engine is the calculation authority. `json:` prefix is used for advanced arrays in cells. The first two reinforcement families in A/B/C use regular pitch-driven distributions; some geta and Hidaka positions are deliberately explicit to avoid the observed clashes. Resizing requires reviewing sections, explicit positions, cover and cage relationships.
+
+See `docs/InputGuide.md` and `docs/PrototypeFields.md` for data definitions, geometry coordinate convention, rule settings and migration. The original B01 keyed workbook and reference JSON are preserved under `examples/reference_beta01` (the old `Foundation_Input_V4.xlsx` is also retained). Legacy workbook inputs require the JSON extension; old ambiguous REBAR values are deliberately not inferred.
+
+## 5. Output contract
+
+| File | Purpose |
+| --- | --- |
+| 00_Combined.dxf | 1:1 model regions and separate A3 foundation/rebar/bending layouts |
+| 01_Foundation.dxf / 02_Reinforcement.dxf | Optional separate 2D outputs |
+| 02b_Bar_Details.dxf | Optional standalone bending review layouts |
+| 03_Model_3D.dxf | ACIS box solids and nominal-diameter faceted bar meshes |
+| *.tables.json | Hash-matched manifest of editable fallback table geometry; optional Windows TABLE converter |
+| 04_Bar_schedule.csv | Mark, role, length source, per-mark count and mass |
+| 05_Bar_shapes.csv | Exact tangent line and true arc lengths, radius and aggregate length |
+| 06_Bar_inventory.csv | Physical instance ID, role, vertices and exact segments |
+| 07_Job_snapshot.json | Raw reusable input snapshot; no normalized/repeated equipment arrays |
+| 08_Verification_report.json | Rule profile hash, checks, warnings, quantities, DXF entity/layout inventory |
+| 09_Physical_model.json | Shared resolved model (box extents, bar exact primitives and sampled coordinates) |
+| PNG previews | Offline A3 rendering with substitute Japanese font; 3D schematic from shared physical model |
+
+## 6. Module map and next development
+
+```
+inputs.py -> core/layout.py -> core/model.py
+                                  |-> core/rules.py + core/validation.py
+                                  |-> core/quantities.py
+                                  |-> drawing/{views,rebar,details,tables,sheet,render,cad}.py
+                                  |-> 09_Physical_model.json
+main.py -> audit, atomic export, review reports
+backends/autocad.py + native/ -> optional Windows-only CAD finishing
+```
+
+- `standards/rebar_rules_v0.1.json`: versioned provisional detailing rules; change through a new revision/file, not by editing the historical profile in place.
+- `tests/test_v4.py`: independent geometry/quantity benchmark, input parity, explicit failures, legacy regression and DXF/3D integrity.
+- `docs/Coverage.md`: B02-01–16 and B01 limitations. `docs/Benchmarks.md`: independent quantities and differences; `docs/WindowsCAD.md`: local CAD acceptance.
+- `tools/preview_samples.py`: optional offline preview generator, requires additional `pymupdf` and `matplotlib`. `tools/build_workbooks.mjs`: reproducible authoring utility for the editable input workbooks (optional authoring environment; `@oai/artifact-tool`); Node is not required for normal execution.
+
+Chat 04 remains authoritative for design steel, actions, anchorage critical sections and structural sufficiency. The next integration should exchange approved dimensions, design bar families, role, required anchorage, source, revision and status, not regenerate assumed structural specifications. MCP and calculation-sheet orchestration are future work.

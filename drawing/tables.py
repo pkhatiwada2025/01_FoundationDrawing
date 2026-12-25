@@ -1,18 +1,18 @@
 from core.quantities import quantities
 
 def table(p,x,y,widths,rows,h=5.6,l='FND-FRAME'):
-    before=set(e.dxf.handle for e in p.ms)
+    before=set(e.dxf.handle for e in p.lay)
     top=y
     for row in rows:
         a=x
         for w,v in zip(widths,row,strict=True):
-            p.line(a,y,a,y-h,l)
-            p.text(a+w/2,y-h/2,v,1.9,l,maxw=w-1.2)
+            p.paper_line(a,y,a,y-h,l)
+            p.paper_text(a+w/2,y-h/2,v,1.9,l,maxw=w-1.2)
             a+=w
-        p.line(a,y,a,y-h,l);p.line(x,y,a,y,l)
+        p.paper_line(a,y,a,y-h,l);p.paper_line(x,y,a,y,l)
         y-=h
-    p.line(x,y,a,y,l)
-    p.tables.append(dict(at=p.pt(x,top),widths=[v*p.s for v in widths],height=h*p.s,rows=rows,handles=[e.dxf.handle for e in p.ms if e.dxf.handle not in before]))
+    p.paper_line(x,y,a,y,l)
+    p.tables.append(dict(layout=p.name,at=[x,top],widths=widths,height=h,rows=rows,handles=[e.dxf.handle for e in p.lay if e.dxf.handle not in before]))
     return y
 
 def foundation_tables(p,m):
@@ -39,4 +39,4 @@ def foundation_tables(p,m):
         rows.append([name,sp,u,'未入力' if q[k] is None else f'{q[k]:.3f}'])
     y=table(p,292,235,[108],[['基礎数量']])
     table(p,292,y,[45,32,11,20],rows,6)
-    p.text(346,175,'機器は外形のみ。配筋・数量は要照査。',1.9)
+    p.paper_text(346,175,'機器は外形のみ。配筋・数量は要照査。',1.9)

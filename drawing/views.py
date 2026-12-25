@@ -20,14 +20,28 @@ def bars(p,m,view,x,y,cut):
     s=p.s;seen=set();labels={}
     def project(a):
         return x+a[1 if cut else 0]/s,y+a[1 if view=='plan' else 2]/s
+    band=float(p.cfg.get('section_projection_mm',150)) if cut is not None else 0
+    nearest={}
+    if cut is not None and band>0:
+        for b in m['bars']:
+            xs=[a[0] for a in b.vertices]
+            if max(xs)-min(xs)<1e-6 and abs(xs[0]-cut)<=band:
+                yz=tuple((round(a[1],4),round(a[2],4)) for a in b.vertices)
+                key=(b.mark,yz)
+                if key not in nearest or abs(xs[0]-cut)<abs(nearest[key].vertices[0][0]-cut):nearest[key]=b
+        for b in nearest.values():
+            if abs(b.vertices[0][0]-cut)>1e-6:
+                p.poly([project(a) for a in b.points],'FND-REBAR-PROJ',linetype='FND-DASH')
     for b in m['bars']:
-        l=f'鉄筋D{b.dia:g}'
+        l={'assembly':'FND-REBAR-ASSEMBLY','support':'FND-REBAR-SUPPORT'}.get(b.role,f'鉄筋D{b.dia:g}')
         if l not in p.d.doc.layers:p.d.doc.layers.new(l,dxfattribs={'color':1,'lineweight':18})
-        if not cut:
+        if cut is None:
             path=[project(a) for a in b.points]
-            if tuple(path) in seen:continue
-            seen.add(tuple(path))
-            p.poly(path,l)
+            if (b.mark,tuple(path)) in seen:continue
+            seen.add((b.mark,tuple(path)))
+            if view=='plan' and all(z==path[0] for z in path):
+                p.d.circle(p.pt(*path[0]),b.dia/2,l)
+            else:p.poly(path,l)
             a,c=max(zip(path,path[1:]),key=lambda v:abs(v[0][0]-v[1][0])+abs(v[0][1]-v[1][1]))
             labels.setdefault(b.mark,[]).append((a,c,b.dia))
         else:
@@ -70,7 +84,7 @@ def envelope(p,m,x,y,view,cut=None):
     for b,e in zip(m['equipment'],p.j['equipment']):
         if cut and not b.x<=cut<=b.x+b.L:continue
         if cut and any(k.y==b.y and k.B==b.B and k.x<=cut<=k.x+k.L and k.z<b.z for k in m['equipment']):continue
-        if view=='front' and any(k.x==b.x and k.L==b.L and k.y<b.y for k in m['equipment']):continue
+        if view=='front' and cut is None and any(k.x==b.x and k.L==b.L and k.y<b.y for k in m['equipment']):continue
         xx=x+(b.y if cut else b.x)/s
         yy=y+(b.y if view=='plan' else b.z)/s
         w=(b.B if cut else b.L)/s;h=(b.B if view=='plan' else b.H)/s
@@ -94,8 +108,17 @@ def plan(p,m,cx,cy,rebar):
         for axis in ('X','Y'):
             vals=sorted({b.vertices[0][1 if axis=='X' else 0] for b in m['bars'] if b.mark==next((a['mark'] for a in p.j['reinforcement'] if a.get('axis')==axis and a['shape'].startswith('slab')),None)})
             if vals:
-                if axis=='Y':p.chain([x]+[x+a/s for a in vals]+[x+w],y,y-off,group=True)
-                else:p.chain([y]+[y+a/s for a in vals]+[y+h],x+w,x+w+off,True,True)
+                # Nonuniform detailed distributions belong in the inventory. Avoid crowding
+                # many unequal small pitch segments into the overview chain.
+                gaps=[b-a for a,b in zip(vals,vals[1:])]
+                label=f'{len(vals)}本 / 最大@{max(gaps):g}' if gaps else '1本'
+                if axis=='Y' and len(vals)>1:p.dim(x+vals[0]/s,y,x+vals[-1]/s,y,y-off,label=label)
+                elif len(vals)>1:p.dim(x+w,y+vals[0]/s,x+w,y+vals[-1]/s,x+w+off,True,label=label)
+        for i,c in enumerate(cuts(m)):
+            xx=x+c/s;sign=-1 if i==0 else 1
+            for yy in (y-13,y+h+2):
+                p.line(xx,yy,xx+sign*6,yy,'FND-SECTION');p.arrow((xx+sign*6,yy),(xx,yy),'FND-SECTION')
+                p.text(xx-sign*2,yy,chr(65+i),2.1)
     else:
         envelope(p,m,x,y,'plan')
         for axis,items in [('x',m['equipment']),('beam',m['concrete'][1:])]:
@@ -113,6 +136,13 @@ def elevation(p,m,cx,y,cut=None,rebar=False,label='正面図'):
     members=[b for b in m['concrete'][1:] if not cut or b.x<=cut<=b.x+b.L]
     spans=[(b.y/s,(b.y+b.B)/s,b.H/s) if cut else (b.x/s,(b.x+b.L)/s,b.H/s) for b in members]
     p.poly([(x+u,y+v) for u,v in outline(w,t,spans)],close=True)
+    if cut is None and spans:
+        merged=[]
+        for a,b,h in sorted(spans):
+            if merged and a<=merged[-1][1]+1e-7:merged[-1][1]=max(merged[-1][1],b)
+            else:merged.append([a,b])
+        for a,b in merged:p.line(x+a,y+t,x+b,y+t,'FND-CONC')
+
     height=max([0]+[c for a,b,c in spans])
     p.text(cx,154 if not rebar else (111 if cut else 126),label,3.1)
     off=p.cfg.get('offset',6)
@@ -132,7 +162,7 @@ def elevation(p,m,cx,y,cut=None,rebar=False,label='正面図'):
         for tag,level,layer in [('GL',gl,'FND-GL'),('凍結深度',gl-m['frost']/s,'FND-FROST'),('FH',gl+p.j['geometry'].get('fh_above_gl_mm',0)/s,'FND-FH')]:
             if tag=='FH' and 'fh_above_gl_mm' not in p.j['geometry']:continue
             if tag=='凍結深度' and not m['frost']:continue
-            p.line(x-29,level,x+w+3,level,layer);p.text(x-22,level+1.7,tag,1.6,layer)
+            p.line(x-29,level,x+w+3,level,layer);p.text(x-(31.5 if tag=='凍結深度' else 28),level+1.7,tag,1.6,layer)
         for i,(z,txt) in enumerate([(t+height/2,'ゲタ部') if height else (None,''),(t/2,'底版部'),(-.3,'均しコンクリート'),(depth/2-.4,'基礎砕石')]):
             if z is None or (i>=2 and len(m['sub'])!=2):continue
             u=max(spans,key=lambda r:r[1])[1] if i==0 else w
@@ -153,16 +183,17 @@ def elevation(p,m,cx,y,cut=None,rebar=False,label='正面図'):
     elif cut:
         for b in members:
             u=x+b.y/s
-            xs=sorted({round(x+a[1]/s,6) for bar in m['bars'] for a in bar.vertices if a[2]>m['T'] and b.y<=a[1]<=b.y+b.B and abs(a[0]-cut)<.001})
+            xs=sorted({x+round(a[1],6)/s for bar in m['bars'] for a in bar.vertices if a[2]>m['T'] and b.y<=a[1]<=b.y+b.B and abs(a[0]-cut)<.001})
             if len(xs)==2:
                 p.dim(xs[0],y+t+b.H/s,xs[1],y+t+b.H/s,y+t+b.H/s+5)
     
     if rebar and cut:
-        p.text(cx,42,f'切断位置 X={cut:g} mm',1.8)
+        p.text(cx,46,f'切断位置 X={cut:g} mm',1.8)
+        if p.cfg.get('section_projection_mm',150)>0:p.text(cx,41,f'青破線：近傍投影 ±{p.cfg.get("section_projection_mm",150):g} mm',1.45,'FND-REBAR-PROJ',maxw=80)
     if height:p.dim(x,y,x,y+t+height,x-2*off,True)
 
 def foundation(p,m):
-    p.frame('蓄電池システム コンクリート基礎図',1)
+    p.frame(p.j.get('foundation_title','蓄電池システム コンクリート基礎図'),1)
     foundation_tables(p,m)
     plan(p,m,199,204,False)
     elevation(p,m,199 if len(cuts(m))==2 else 156,63)

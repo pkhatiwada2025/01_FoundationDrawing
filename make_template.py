@@ -1,4 +1,4 @@
-"""Create a new blank DXF with the frame block definition but no project inserts."""
+"""Create a new blank DXF with the frame block definition but a paper-space placeholder frame."""
 from drawing.cad import init
 from drawing.sheet import Sheet
 from pathlib import Path

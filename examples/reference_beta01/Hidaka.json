@@ -1,0 +1,229 @@
+{
+  "schema_version": 4,
+  "project": "日高賀張ソーラーファーム 北工区",
+  "drawing_id": "FD-HDK",
+  "revision": "B01",
+  "verification_status": "UNVERIFIED REFERENCE; NOT FOR CONSTRUCTION",
+  "geometry": {
+    "type": "geta",
+    "length_mm": 6100,
+    "width_mm": 2400,
+    "base_thickness_mm": 1050,
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 800,
+    "groups": [
+      {
+        "id": "G1",
+        "axis": "X",
+        "x_mm": 1600,
+        "y_mm": 300,
+        "length_mm": 4500,
+        "width_mm": 400,
+        "height_mm": 500,
+        "count": 2,
+        "clear_mm": 1000
+      },
+      {
+        "id": "G2",
+        "axis": "X",
+        "x_mm": 0,
+        "y_mm": 425,
+        "length_mm": 1100,
+        "width_mm": 400,
+        "height_mm": 500,
+        "count": 2,
+        "clear_mm": 750
+      }
+    ]
+  },
+  "equipment": [
+    {
+      "id": "配電・端子盤",
+      "x_mm": 150,
+      "y_mm": 500,
+      "length_mm": 1400,
+      "width_mm": 800,
+      "height_mm": 2270,
+      "mass_kg": "約400",
+      "rotation_deg": 90,
+      "group": "G2"
+    },
+    {
+      "id": "DEYE 522",
+      "x_mm": 1750,
+      "y_mm": 500,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2440,
+      "mass_kg": "≤5500",
+      "group": "G1"
+    },
+    {
+      "id": "増設スペース",
+      "x_mm": 3950,
+      "y_mm": 500,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2190,
+      "group": "G1",
+      "reserved": true
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "S1",
+      "shape": "slab_u",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 43.5,
+      "distribution": {
+        "pitch_mm": 200
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 69.5,
+          "leg_mm": 501,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 69.5,
+          "leg_mm": 501,
+          "leg_direction": "down"
+        }
+      ]
+    },
+    {
+      "mark": "S2",
+      "shape": "slab_u",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 43.5,
+      "distribution": {
+        "pitch_mm": 300
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 82.5,
+          "leg_mm": 501,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 82.5,
+          "leg_mm": 501,
+          "leg_direction": "down"
+        }
+      ]
+    },
+    {
+      "mark": "S3",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 43.5,
+      "side_clear_cover_mm": 63,
+      "top_clear_cover_mm": 63,
+      "foot_z_from_base_bottom_mm": 120,
+      "foot_mm": 280,
+      "distribution": {
+        "start_offset_mm": 50,
+        "end_offset_mm": 150,
+        "pitch_mm": 300
+      },
+      "group": "G1"
+    },
+    {
+      "mark": "S4",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 75,
+      "variants": [
+        {
+          "z_above_base_top_mm": 120
+        },
+        {
+          "z_above_base_top_mm": 400
+        }
+      ],
+      "group": "G1"
+    },
+    {
+      "mark": "S5",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 43.5,
+      "side_clear_cover_mm": 63,
+      "top_clear_cover_mm": 63,
+      "foot_z_from_base_bottom_mm": 120,
+      "foot_mm": 280,
+      "distribution": {
+        "start_offset_mm": 50,
+        "end_offset_mm": 150,
+        "pitch_mm": 300
+      },
+      "group": "G2"
+    },
+    {
+      "mark": "S6",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "SD295A",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 20,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 75,
+      "variants": [
+        {
+          "z_above_base_top_mm": 120
+        },
+        {
+          "z_above_base_top_mm": 400
+        }
+      ],
+      "group": "G2"
+    }
+  ],
+  "cad": {
+    "scale": 60,
+    "dots": true,
+    "dim_text": 1.8,
+    "arrow": 1.25,
+    "offset": 6,
+    "hatches": {
+      "stone": "GRAVEL",
+      "blinding": "DOTS"
+    },
+    "font": "MS PGothic.ttf"
+  },
+  "site": "日高町",
+  "snow_mm": 600,
+  "fc": 21,
+  "mix": "21-15-20",
+  "sections": [
+    3350,
+    650
+  ],
+  "include_rebar": true
+}

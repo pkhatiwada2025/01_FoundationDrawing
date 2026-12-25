@@ -10,13 +10,19 @@ def replace_tables(doc,source):
     data=json.loads(source.with_suffix('.tables.json').read_text(encoding='utf8'))
     if data['dxf_sha256']!=hashlib.sha256(source.read_bytes()).hexdigest():
         raise ValueError('Table manifest does not match the original DXF')
+    d=ezdxf.readfile(source)
     for t in data['tables']:
+        name=t.get('layout','Model')
+        layout=d.modelspace() if name=='Model' else d.layouts.get(name)
+        owns={e.dxf.handle for e in layout}
+        if not set(t['handles'])<=owns:raise ValueError('Table entity ownership mismatch')
+        target=doc.ModelSpace if name=='Model' else doc.Layouts.Item(name).Block
         originals=[doc.HandleToObject(h) for h in t['handles']]
         if any(e.ObjectName not in ('AcDbLine','AcDbText') or e.Layer not in ('FND-EQUIP','FND-FRAME') for e in originals):
             raise ValueError('Unexpected source entities. Abort native table replacement.')
         point=VARIANT(pythoncom.VT_ARRAY|pythoncom.VT_R8,(*t['at'],0.0))
         rows=t['rows']
-        table=doc.ModelSpace.AddTable(point,len(rows),len(t['widths']),t['height'],max(t['widths']))
+        table=target.AddTable(point,len(rows),len(t['widths']),t['height'],max(t['widths']))
         table.Layer=originals[0].Layer
         table.TitleSuppressed=True
         table.HeaderSuppressed=True

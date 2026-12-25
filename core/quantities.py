@@ -7,17 +7,10 @@ def quantities(m):
                 base_form_m2=faces(base),geta_form_m2=sum(map(faces,beams)),
                 blinding_m3=sum(b.vol for b in m['sub'] if b.kind=='blinding'),
                 stone_m3=sum(b.vol for b in m['sub'] if b.kind=='stone'),
-                steel_kg=sum(a['weight_kg'] for a in m['schedule']) if m['bars'] else None)
+                steel_kg=sum(a['weight_kg'] for a in m['schedule']) if m['bars'] else None, structural_role_kg=sum(a['weight_kg'] for a in m['schedule'] if a['role']=='structural') if m['bars'] else None, steel_by_role_kg={role:sum(a['weight_kg'] for a in m['schedule'] if a['role']==role) for role in sorted({a['role'] for a in m['schedule']})})
 
 def bends(b):
-    v=b.vertices
-    lengths=[math.dist(p,q) for p,q in zip(v,v[1:])]
-    arcs=[]
-    for i,(p,q,r) in enumerate(zip(v,v[1:],v[2:])):
-        angle=math.acos(max(-1,min(1,sum((y-x)*(z-y) for x,y,z in zip(p,q,r))/(math.dist(p,q)*math.dist(q,r)))))
-        trim=b.radius*math.tan(angle/2)
-        lengths[i]-=trim
-        lengths[i+1]-=trim
-        arcs.append((math.degrees(angle),b.radius*angle))
+    lengths=[q['length_mm'] for q in b.segments if q['kind']=='straight']
+    arcs=[(q['angle_deg'],q['length_mm']) for q in b.segments if q['kind']=='arc']
     if abs(sum(lengths)+sum(a[1] for a in arcs)-b.length)>.001:raise ValueError('Bend reconciliation failed')
     return lengths,arcs

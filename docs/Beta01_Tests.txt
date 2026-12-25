@@ -1,0 +1,19 @@
+test_anchor_rotation (test_v4.TestV4.test_anchor_rotation) ... ok
+test_bends (test_v4.TestV4.test_bends) ... ok
+test_c04_reference_only (test_v4.TestV4.test_c04_reference_only) ... ok
+test_excel (test_v4.TestV4.test_excel) ... ok
+test_grid (test_v4.TestV4.test_grid) ... ok
+test_hidaka (test_v4.TestV4.test_hidaka) ... ok
+test_invalid (test_v4.TestV4.test_invalid) ... ok
+test_legacy (test_v4.TestV4.test_legacy) ... ok
+test_otaru (test_v4.TestV4.test_otaru) ... ok
+test_outline (test_v4.TestV4.test_outline) ... ok
+test_sheets (test_v4.TestV4.test_sheets) ... ok
+test_solids (test_v4.TestV4.test_solids) ... ok
+test_spacing (test_v4.TestV4.test_spacing) ... ok
+test_y_geta (test_v4.TestV4.test_y_geta) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 7.830s
+
+OK

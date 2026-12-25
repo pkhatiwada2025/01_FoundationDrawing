@@ -2,13 +2,117 @@
   "schema_version": 4,
   "project": "Generic flat trial",
   "drawing_id": "FLAT-DEMO",
-  "revision": "DRAFT-01",
-  "geometry": {"type": "flat", "length_mm": 5000, "width_mm": 3000, "base_thickness_mm": 400, "geta": [], "base_top_above_gl_mm": 150, "blinding_mm": 50, "stone_mm": 150, "freezing_depth_mm": 500},
-  "equipment": [{"id":"TEST ENVELOPE","method":"envelope","length_mm":4000,"width_mm":2000,"height_mm":2400,"x_mm":500,"y_mm":500,"anchors":[]}],
-  "reinforcement": [
-    {"mark":"B1","shape":"slab_straight","axis":"X","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":250},"variants":[{"z_from_bottom_mm":56.5},{"z_from_top_mm":56.5}]},
-    {"mark":"B2","shape":"slab_straight","axis":"Y","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":250},"variants":[{"z_from_bottom_mm":69.5},{"z_from_top_mm":69.5}]}
+  "revision": "B02",
+  "geometry": {
+    "type": "flat",
+    "length_mm": 5000,
+    "width_mm": 3000,
+    "base_thickness_mm": 400,
+    "geta": [],
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 500,
+    "configuration": "A"
+  },
+  "equipment": [
+    {
+      "id": "TEST ENVELOPE",
+      "method": "envelope",
+      "length_mm": 4000,
+      "width_mm": 2000,
+      "height_mm": 2400,
+      "x_mm": 500,
+      "y_mm": 500,
+      "anchors": []
+    }
   ],
-  "cad":{"minimum_scale":50,"font":"msgothic.ttc"},
-  "reference_notes":["Illustrative straight bar mats only; not a structural recommendation. Verify top/bottom steel, anchorage and all detail requirements."]
+  "reinforcement": [
+    {
+      "mark": "B1",
+      "shape": "slab_straight",
+      "axis": "X",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 220.0,
+        "start_offset_mm": 100.0,
+        "end_offset_mm": 100.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 76.5
+        },
+        {
+          "z_from_top_mm": 76.5
+        }
+      ]
+    },
+    {
+      "mark": "B2",
+      "shape": "slab_straight",
+      "axis": "Y",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 240.0,
+        "start_offset_mm": 115.0,
+        "end_offset_mm": 115.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 89.5
+        },
+        {
+          "z_from_top_mm": 89.5
+        }
+      ]
+    },
+    {
+      "mark": "AS1",
+      "role": "assembly",
+      "enabled": true,
+      "shape": "explicit",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "path_mm": [
+        [
+          200,
+          200,
+          100
+        ],
+        [
+          200,
+          200,
+          300
+        ]
+      ]
+    }
+  ],
+  "cad": {
+    "minimum_scale": 50,
+    "font": "msgothic.ttc"
+  },
+  "reference_notes": [
+    "B02 illustrative geometry only. Diameters, pitch, cage shape, nominal cover, stock length and bending trial values are not approved design/fabrication values. No reference cut-length override."
+  ],
+  "verification_status": "DRAFT; NOT FOR CONSTRUCTION OR PROCUREMENT",
+  "detailing": {
+    "profile_id": "FRDS-MLIT-R7-TRIAL",
+    "stock_length_mm": 12000,
+    "minimum_cover_mm": 60,
+    "parallel_clear_spacing_mm": 25
+  },
+  "sections": [
+    2500
+  ]
 }
