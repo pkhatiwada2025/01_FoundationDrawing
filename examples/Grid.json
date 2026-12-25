@@ -1,0 +1,268 @@
+{
+  "schema_version": 4,
+  "project": "２列配置検討",
+  "drawing_id": "GRID",
+  "revision": "B02",
+  "geometry": {
+    "type": "geta",
+    "base_thickness_mm": 500,
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 500,
+    "mode": "equipment",
+    "margin_x_mm": 200,
+    "margin_y_mm": 200,
+    "configuration": "C",
+    "rail_rows": {
+      "row_count": 2,
+      "axis": "X",
+      "transverse_start_mm": 270,
+      "row_pitch_mm": 2000,
+      "width_mm": 350,
+      "height_mm": 400,
+      "rails_per_row": 2,
+      "clear_mm": 560
+    }
+  },
+  "equipment": [
+    {
+      "id": "BESS",
+      "x_mm": 200,
+      "y_mm": 200,
+      "rows": 2,
+      "cols": 4,
+      "gap_x_mm": 200,
+      "gap_y_mm": 600,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2300,
+      "mass_kg": 5000
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "B1",
+      "shape": "slab_straight",
+      "axis": "X",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 220.0,
+        "start_offset_mm": 100.0,
+        "end_offset_mm": 100.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 76.5
+        },
+        {
+          "z_from_top_mm": 76.5
+        }
+      ]
+    },
+    {
+      "mark": "B2",
+      "shape": "slab_straight",
+      "axis": "Y",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 240.0,
+        "start_offset_mm": 115.0,
+        "end_offset_mm": 115.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 89.5
+        },
+        {
+          "z_from_top_mm": 89.5
+        }
+      ]
+    },
+    {
+      "mark": "G1C",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 250.0,
+      "foot_mm": 120,
+      "distribution": {
+        "positions_mm": [
+          85.0,
+          335.0,
+          575.0,
+          815.0,
+          1055.0,
+          1295.0,
+          1535.0,
+          1775.0,
+          2015.0,
+          2255.0,
+          2495.0,
+          2735.0,
+          2975.0,
+          3215.0,
+          3455.0,
+          3695.0,
+          3935.0,
+          4175.0,
+          4415.0,
+          4655.0,
+          4895.0,
+          5135.0,
+          5375.0,
+          5615.0,
+          5855.0,
+          6095.0,
+          6335.0,
+          6575.0,
+          6815.0,
+          7055.0,
+          7295.0,
+          7535.0,
+          7775.0,
+          8015.0,
+          8255.0,
+          8495.0,
+          8735.0,
+          8915.0
+        ],
+        "pitch_mm": 300
+      }
+    },
+    {
+      "mark": "G1L",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
+      "variants": [
+        {
+          "z_above_base_top_mm": 100
+        },
+        {
+          "z_above_base_top_mm": 250.0
+        }
+      ]
+    },
+    {
+      "mark": "G2C",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "role": "structural",
+      "group": "G2",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 250.0,
+      "foot_mm": 120,
+      "distribution": {
+        "positions_mm": [
+          85.0,
+          335.0,
+          575.0,
+          815.0,
+          1055.0,
+          1295.0,
+          1535.0,
+          1775.0,
+          2015.0,
+          2255.0,
+          2495.0,
+          2735.0,
+          2975.0,
+          3215.0,
+          3455.0,
+          3695.0,
+          3935.0,
+          4175.0,
+          4415.0,
+          4655.0,
+          4895.0,
+          5135.0,
+          5375.0,
+          5615.0,
+          5855.0,
+          6095.0,
+          6335.0,
+          6575.0,
+          6815.0,
+          7055.0,
+          7295.0,
+          7535.0,
+          7775.0,
+          8015.0,
+          8255.0,
+          8495.0,
+          8735.0,
+          8915.0
+        ],
+        "pitch_mm": 300
+      }
+    },
+    {
+      "mark": "G2L",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "role": "structural",
+      "group": "G2",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
+      "variants": [
+        {
+          "z_above_base_top_mm": 100
+        },
+        {
+          "z_above_base_top_mm": 250.0
+        }
+      ]
+    }
+  ],
+  "cad": {
+    "minimum_scale": 50,
+    "font": "msgothic.ttc"
+  },
+  "reference_notes": [
+    "B02 illustrative geometry only. Diameters, pitch, cage shape, nominal cover, stock length and bending trial values are not approved design/fabrication values. No reference cut-length override."
+  ],
+  "sections": [
+    3215
+  ],
+  "verification_status": "DRAFT; NOT FOR CONSTRUCTION OR PROCUREMENT",
+  "detailing": {
+    "profile_id": "FRDS-MLIT-R7-TRIAL",
+    "stock_length_mm": 12000,
+    "minimum_cover_mm": 60,
+    "parallel_clear_spacing_mm": 25
+  }
+}

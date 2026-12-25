@@ -1,0 +1,182 @@
+{
+  "schema_version": 4,
+  "project": "小樽市系統用蓄電システム",
+  "drawing_id": "OTARU-REF",
+  "revision": "B02",
+  "verification_status": "DRAFT; NOT FOR CONSTRUCTION OR PROCUREMENT",
+  "geometry": {
+    "type": "geta",
+    "length_mm": 7000,
+    "width_mm": 4000,
+    "base_thickness_mm": 750,
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 500,
+    "configuration": "B",
+    "rail_rows": {
+      "row_count": 1,
+      "axis": "X",
+      "transverse_start_mm": 450,
+      "width_mm": 600,
+      "height_mm": 1000,
+      "rails_per_row": 2,
+      "clear_mm": 1900
+    }
+  },
+  "equipment": [
+    {
+      "id": "PowerX MP2742-FB00",
+      "method": "envelope",
+      "length_mm": 6058,
+      "width_mm": 2438,
+      "height_mm": 2896,
+      "mass_kg": 30000,
+      "x_mm": 471,
+      "y_mm": 781,
+      "anchors": []
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "B1",
+      "shape": "slab_u",
+      "axis": "X",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "inside_bend_diameter_mm": 39,
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 220.0,
+        "start_offset_mm": 100.0,
+        "end_offset_mm": 100.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 76.5,
+          "leg_mm": 180,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 76.5,
+          "leg_mm": 180,
+          "leg_direction": "down"
+        }
+      ]
+    },
+    {
+      "mark": "B2",
+      "shape": "slab_straight",
+      "axis": "Y",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 240.0,
+        "start_offset_mm": 115.0,
+        "end_offset_mm": 115.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 89.5
+        },
+        {
+          "z_from_top_mm": 89.5
+        }
+      ]
+    },
+    {
+      "mark": "G1C",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 375.0,
+      "foot_mm": 120,
+      "distribution": {
+        "positions_mm": [
+          85.0,
+          295.0,
+          535.0,
+          775.0,
+          1015.0,
+          1255.0,
+          1495.0,
+          1735.0,
+          1975.0,
+          2215.0,
+          2455.0,
+          2695.0,
+          2935.0,
+          3175.0,
+          3415.0,
+          3655.0,
+          3895.0,
+          4135.0,
+          4375.0,
+          4615.0,
+          4855.0,
+          5095.0,
+          5335.0,
+          5575.0,
+          5815.0,
+          6055.0,
+          6295.0,
+          6535.0,
+          6775.0,
+          6915.0
+        ],
+        "pitch_mm": 300
+      }
+    },
+    {
+      "mark": "G1L",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
+      "variants": [
+        {
+          "z_above_base_top_mm": 100
+        },
+        {
+          "z_above_base_top_mm": 850.0
+        }
+      ]
+    }
+  ],
+  "cad": {
+    "scale": 60
+  },
+  "reference_notes": [
+    "B02 illustrative geometry only. Diameters, pitch, cage shape, nominal cover, stock length and bending trial values are not approved design/fabrication values. No reference cut-length override.",
+    "Otaru geometric concrete quantities retained; B01 reference cut lengths not used for the new trial cage."
+  ],
+  "sections": [
+    3415
+  ],
+  "detailing": {
+    "profile_id": "FRDS-MLIT-R7-TRIAL",
+    "stock_length_mm": 12000,
+    "minimum_cover_mm": 60,
+    "parallel_clear_spacing_mm": 25
+  }
+}

@@ -1,0 +1,15 @@
+{
+ "schema_version":4,
+ "project":"Legacy Excel trial",
+ "drawing_id":"LEGACY-DEMO",
+ "revision":"DRAFT-01",
+ "equipment":[],
+ "reinforcement":[
+  {"mark":"B1","shape":"slab_straight","axis":"X","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":300},"variants":[{"z_from_bottom_mm":56.5},{"z_from_top_mm":56.5}]},
+  {"mark":"B2","shape":"slab_straight","axis":"Y","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":300},"variants":[{"z_from_bottom_mm":69.5},{"z_from_top_mm":69.5}]},
+  {"mark":"G1","shape":"geta_cross","axis":"Y","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":31,"end_clear_cover_mm":50,"side_clear_cover_mm":100,"top_clear_cover_mm":100,"foot_z_from_base_bottom_mm":95,"foot_mm":200,"distribution":{"pitch_mm":300}},
+  {"mark":"G2","shape":"geta_longitudinal","axis":"X","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":100,"variants":[{"z_above_base_top_mm":120},{"z_above_base_top_mm":270}]}
+ ],
+ "cad":{"minimum_scale":50,"legacy_scale":50,"font":"msgothic.ttc"},
+ "reference_notes":["Legacy geometry read from Excel; reinforcement shown solely to test V4 drawing. This cage is NOT copied from the existing drawer or an approved design. Supply approved bar details before using for any project."]
+}

@@ -1,26 +1,11 @@
-# Python junk
+.venv/
 __pycache__/
 *.py[cod]
-*$py.class
-
-# AutoCAD junk
-*.bak
-*.dwl
-*.dwl2
-*.err
+outputs/
+local/
+samples/
 *.dwg
-
-build/
-dist/
-*.spec
-*.exe
-
-# VS Code settings (optional, usually personal)
-.vscode/
-
-# Excel temporary files
-~$*.xlsx
-
-# (Optional) If you don't want to track the Output Drawings
-# *.dwg
-# *.dxf
+*.dwt
+native/bin/
+native/obj/
+*.inspect.ndjson

@@ -1,0 +1,33 @@
+test_b01_regression (test_v4.TestV4.test_b01_regression) ... ok
+test_clash_and_anchorage_stock (test_v4.TestV4.test_clash_and_anchorage_stock) ... ok
+test_cli_atomic_and_physical_export (test_v4.TestV4.test_cli_atomic_and_physical_export) ... ok
+test_excel_roundtrip (test_v4.TestV4.test_excel_roundtrip) ... ok
+test_independent_quantities (test_v4.TestV4.test_independent_quantities) ... ok
+test_invalid (test_v4.TestV4.test_invalid) ... ok
+test_layouts_and_arc_dimensions (test_v4.TestV4.test_layouts_and_arc_dimensions) ... ok
+test_legacy (test_v4.TestV4.test_legacy) ... ok
+test_outline (test_v4.TestV4.test_outline) ... ok
+test_parametric_resize_and_support (test_v4.TestV4.test_parametric_resize_and_support) ... ok
+test_reference_c04 (test_v4.TestV4.test_reference_c04) ... ok
+test_rotated_y_rails_and_anchor (test_v4.TestV4.test_rotated_y_rails_and_anchor) ... ok
+test_separate_and_solids (test_v4.TestV4.test_separate_and_solids) ... ok
+test_spacing_and_bends (test_v4.TestV4.test_spacing_and_bends) ... ok
+test_types_and_roles (test_v4.TestV4.test_types_and_roles) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 18.993s
+
+OK
+
+Python 3.12.16; ezdxf 1.4.5; numpy 2.3.5; openpyxl 3.1.5, Linux offline. Requirements pinned to these package versions.
+
+Automated XLSX check: four macro-free forms, eight worksheet parts each; formula scan and worksheet order/error-cache checks passed; JSON input parity and changed-driver tests passed. Saved Latin style check on Hidaka: no violations. No desktop Excel session. Offline workbook previews checked.
+
+Scope: tests are targeted, not structural/fabrication/Windows certification.
+Hidaka: 140 bars; 412.355 kg; 0 definite FAIL; 21 NOT_CHECKED; 5 2D paper layouts; 10 ACIS box solids; all reports match.
+Otaru: 166 bars; 749.21078 kg; 0 definite FAIL; 15 NOT_CHECKED; 5 2D paper layouts; 6 ACIS box solids; all reports match.
+Grid: 280 bars; 966.34315 kg; 0 definite FAIL; 19 NOT_CHECKED; 5 2D paper layouts; 15 ACIS box solids; all reports match.
+Flat: 71 bars; 254.21255 kg; 0 definite FAIL; 9 NOT_CHECKED; 4 2D paper layouts; 4 ACIS box solids; all reports match.
+Total 11 DXFs audited: zero errors, zero repairs.
+
+Visual checks: 19 combined-layout preview sheets (foundation, rebar and fabrication for A–D) and four translucent physical-model schematics. Review fixed a missing second equipment row in the side section, short dimension text collisions and overlapping lower arc dimension labels. Residual label congestion is possible for new inputs and requires local CAD review. Actual Windows AutoCAD plots, native table and annotation context conversion remain unverified.

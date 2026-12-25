@@ -1,0 +1,190 @@
+{
+  "schema_version": 4,
+  "project": "小樽市系統用蓄電システム",
+  "drawing_id": "OTARU-REF",
+  "revision": "B01",
+  "verification_status": "UNVERIFIED REFERENCE; NOT FOR CONSTRUCTION",
+  "geometry": {
+    "type": "geta",
+    "length_mm": 7000,
+    "width_mm": 4000,
+    "base_thickness_mm": 750,
+    "geta": [
+      {
+        "offset_y_mm": 450,
+        "width_mm": 600,
+        "height_mm": 1000
+      },
+      {
+        "offset_y_mm": 2950,
+        "width_mm": 600,
+        "height_mm": 1000
+      }
+    ],
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 500
+  },
+  "equipment": [
+    {
+      "id": "PowerX MP2742-FB00",
+      "method": "envelope",
+      "length_mm": 6058,
+      "width_mm": 2438,
+      "height_mm": 2896,
+      "mass_kg": 30000,
+      "x_mm": 471,
+      "y_mm": 781,
+      "anchors": []
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "S1",
+      "shape": "slab_u",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 31,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 43.5,
+      "distribution": {
+        "positions_mm": [
+          50,
+          300,
+          550,
+          750,
+          950,
+          1250,
+          1550,
+          1850,
+          2150,
+          2450,
+          2750,
+          3050,
+          3250,
+          3450,
+          3700,
+          3950
+        ],
+        "pitch_mm": 300
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 69.5,
+          "leg_mm": 501,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 69.5,
+          "leg_mm": 501,
+          "leg_direction": "down"
+        }
+      ],
+      "reference_cut_length_mm": 7925,
+      "reference_count": 32
+    },
+    {
+      "mark": "S2",
+      "shape": "slab_u",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 31,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 43.5,
+      "distribution": {
+        "start_offset_mm": 50,
+        "end_offset_mm": 50,
+        "pitch_mm": 300
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 82.5,
+          "leg_mm": 501,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 82.5,
+          "leg_mm": 501,
+          "leg_direction": "down"
+        }
+      ],
+      "reference_cut_length_mm": 4925,
+      "reference_count": 48
+    },
+    {
+      "mark": "S3",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 31,
+      "end_clear_cover_mm": 43.5,
+      "side_clear_cover_mm": 113,
+      "top_clear_cover_mm": 113,
+      "foot_z_from_base_bottom_mm": 69.5,
+      "foot_mm": 481,
+      "distribution": {
+        "start_offset_mm": 50,
+        "end_offset_mm": 50,
+        "pitch_mm": 300
+      },
+      "reference_cut_length_mm": 4569,
+      "reference_count": 48
+    },
+    {
+      "mark": "S4",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "diameter_mm": 13,
+      "grade": "VERIFY",
+      "unit_mass_kg_m": 0.995,
+      "bend_centerline_radius_mm": 31,
+      "end_clear_cover_mm": 63,
+      "side_clear_cover_mm": 100,
+      "variants": [
+        {
+          "z_above_base_top_mm": 150,
+          "leg_mm": 380,
+          "leg_direction": "up"
+        },
+        {
+          "z_above_base_top_mm": 350,
+          "leg_mm": 380,
+          "leg_direction": "up"
+        },
+        {
+          "z_above_base_top_mm": 650,
+          "leg_mm": 380,
+          "leg_direction": "down"
+        },
+        {
+          "z_above_base_top_mm": 850,
+          "leg_mm": 380,
+          "leg_direction": "down"
+        }
+      ],
+      "reference_cut_length_mm": 7685,
+      "reference_count": 16
+    }
+  ],
+  "cad": {
+    "scale": 60
+  },
+  "reference_notes": [
+    "Concrete dimensions and schedule arithmetic transcribed from provided DRAFT Otaru PDFs.",
+    "Equipment position and every rebar path, placement, cover/radius convention are provisional interpretations; confirm from DWG and engineer.",
+    "Reference cut lengths are entered values, NOT computed fabrication lengths. Check all differences.",
+    "Excavation note GL-600 is ambiguous because blinding and stone underside is GL-800. Confirm actual excavation level.",
+    "Never reuse reference lengths/counts for changed geometry."
+  ],
+  "reference_detail_sha256": "e9d9b66ee9c0a92e3bda0b6f776c9f3de6c3b69423abf2bb0800f6f4548c19af",
+  "sections": [
+    3350
+  ]
+}

@@ -1,7 +1,3 @@
-pandas>=1.5.0
-openpyxl>=3.1.0
-pyautocad>=0.2.0
-pywin32>=300
-
-
-pyinstaller --onefile --name FoundationGennerator_V3 main.py ##to generate executable file
+ezdxf==1.4.5
+numpy==2.3.5
+openpyxl==3.1.5

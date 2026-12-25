@@ -1,0 +1,14 @@
+{
+  "schema_version": 4,
+  "project": "Generic flat trial",
+  "drawing_id": "FLAT-DEMO",
+  "revision": "DRAFT-01",
+  "geometry": {"type": "flat", "length_mm": 5000, "width_mm": 3000, "base_thickness_mm": 400, "geta": [], "base_top_above_gl_mm": 150, "blinding_mm": 50, "stone_mm": 150, "freezing_depth_mm": 500},
+  "equipment": [{"id":"TEST ENVELOPE","method":"envelope","length_mm":4000,"width_mm":2000,"height_mm":2400,"x_mm":500,"y_mm":500,"anchors":[]}],
+  "reinforcement": [
+    {"mark":"B1","shape":"slab_straight","axis":"X","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":250},"variants":[{"z_from_bottom_mm":56.5},{"z_from_top_mm":56.5}]},
+    {"mark":"B2","shape":"slab_straight","axis":"Y","diameter_mm":13,"grade":"VERIFY","unit_mass_kg_m":0.995,"bend_centerline_radius_mm":0,"end_clear_cover_mm":50,"side_clear_cover_mm":50,"distribution":{"pitch_mm":250},"variants":[{"z_from_bottom_mm":69.5},{"z_from_top_mm":69.5}]}
+  ],
+  "cad":{"minimum_scale":50,"font":"msgothic.ttc"},
+  "reference_notes":["Illustrative straight bar mats only; not a structural recommendation. Verify top/bottom steel, anchorage and all detail requirements."]
+}

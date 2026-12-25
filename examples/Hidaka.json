@@ -1,0 +1,280 @@
+{
+  "schema_version": 4,
+  "project": "日高賀張ソーラーファーム 北工区",
+  "drawing_id": "FD-HDK",
+  "revision": "B02",
+  "verification_status": "DRAFT; NOT FOR CONSTRUCTION OR PROCUREMENT",
+  "geometry": {
+    "type": "geta",
+    "length_mm": 6100,
+    "width_mm": 2400,
+    "base_thickness_mm": 1050,
+    "base_top_above_gl_mm": 150,
+    "blinding_mm": 50,
+    "stone_mm": 150,
+    "freezing_depth_mm": 800,
+    "groups": [
+      {
+        "id": "G1",
+        "axis": "X",
+        "x_mm": 1600,
+        "y_mm": 300,
+        "length_mm": 4500,
+        "width_mm": 400,
+        "height_mm": 500,
+        "count": 2,
+        "clear_mm": 1000
+      },
+      {
+        "id": "G2",
+        "axis": "X",
+        "x_mm": 0,
+        "y_mm": 425,
+        "length_mm": 1100,
+        "width_mm": 400,
+        "height_mm": 500,
+        "count": 2,
+        "clear_mm": 750
+      }
+    ],
+    "configuration": "D"
+  },
+  "equipment": [
+    {
+      "id": "配電・端子盤",
+      "x_mm": 150,
+      "y_mm": 500,
+      "length_mm": 1400,
+      "width_mm": 800,
+      "height_mm": 2270,
+      "mass_kg": "約400",
+      "rotation_deg": 90,
+      "group": "G2"
+    },
+    {
+      "id": "DEYE 522",
+      "x_mm": 1750,
+      "y_mm": 500,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2440,
+      "mass_kg": "≤5500",
+      "group": "G1"
+    },
+    {
+      "id": "増設スペース",
+      "x_mm": 3950,
+      "y_mm": 500,
+      "length_mm": 2000,
+      "width_mm": 1400,
+      "height_mm": 2190,
+      "group": "G1",
+      "reserved": true
+    }
+  ],
+  "reinforcement": [
+    {
+      "mark": "B1",
+      "shape": "slab_u",
+      "axis": "X",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "inside_bend_diameter_mm": 39,
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "positions_mm": [
+          100.0,
+          320.0,
+          540.0,
+          795,
+          980.0,
+          1200.0,
+          1420.0,
+          1605,
+          1860.0,
+          2080.0,
+          2300.0
+        ],
+        "pitch_mm": 300
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 76.5,
+          "leg_mm": 180,
+          "leg_direction": "up"
+        },
+        {
+          "z_from_top_mm": 76.5,
+          "leg_mm": 180,
+          "leg_direction": "down"
+        }
+      ]
+    },
+    {
+      "mark": "B2",
+      "shape": "slab_straight",
+      "axis": "Y",
+      "role": "structural",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 60,
+      "distribution": {
+        "pitch_mm": 240.0,
+        "start_offset_mm": 115.0,
+        "end_offset_mm": 115.0
+      },
+      "variants": [
+        {
+          "z_from_bottom_mm": 89.5
+        },
+        {
+          "z_from_top_mm": 89.5
+        }
+      ]
+    },
+    {
+      "mark": "G1C",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 525.0,
+      "foot_mm": 120,
+      "distribution": {
+        "pitch_mm": 240.0,
+        "start_offset_mm": 85.0,
+        "end_offset_mm": 85.0
+      }
+    },
+    {
+      "mark": "G1L",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "role": "structural",
+      "group": "G1",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
+      "variants": [
+        {
+          "z_above_base_top_mm": 100
+        },
+        {
+          "z_above_base_top_mm": 350.0
+        }
+      ]
+    },
+    {
+      "mark": "G2C",
+      "shape": "geta_cross",
+      "axis": "Y",
+      "role": "structural",
+      "group": "G2",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "inside_bend_diameter_mm": 39,
+      "end_clear_cover_mm": 60,
+      "side_clear_cover_mm": 70,
+      "top_clear_cover_mm": 70,
+      "foot_z_from_base_bottom_mm": 525.0,
+      "foot_mm": 120,
+      "distribution": {
+        "positions_mm": [
+          85.0,
+          330.0,
+          570.0,
+          810.0,
+          980.0
+        ],
+        "pitch_mm": 300
+      }
+    },
+    {
+      "mark": "G2L",
+      "shape": "geta_longitudinal",
+      "axis": "X",
+      "role": "structural",
+      "group": "G2",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "end_clear_cover_mm": 70,
+      "side_clear_cover_mm": 83,
+      "variants": [
+        {
+          "z_above_base_top_mm": 100
+        },
+        {
+          "z_above_base_top_mm": 350.0
+        }
+      ]
+    },
+    {
+      "mark": "AS1",
+      "role": "assembly",
+      "enabled": false,
+      "shape": "explicit",
+      "diameter_mm": 13,
+      "grade": "SD345",
+      "unit_mass_kg_m": 0.995,
+      "path_mm": [
+        [
+          120,
+          120,
+          200
+        ],
+        [
+          120,
+          120,
+          400
+        ]
+      ]
+    }
+  ],
+  "cad": {
+    "scale": 60,
+    "dots": true,
+    "dim_text": 1.8,
+    "arrow": 1.25,
+    "offset": 6,
+    "hatches": {
+      "stone": "GRAVEL",
+      "blinding": "DOTS"
+    },
+    "font": "msgothic.ttc"
+  },
+  "site": "日高町",
+  "snow_mm": 600,
+  "fc": 21,
+  "mix": "21-15-20",
+  "sections": [
+    3250,
+    570
+  ],
+  "include_rebar": true,
+  "detailing": {
+    "profile_id": "FRDS-MLIT-R7-TRIAL",
+    "stock_length_mm": 12000,
+    "minimum_cover_mm": 60,
+    "parallel_clear_spacing_mm": 25
+  },
+  "reference_notes": [
+    "B02 illustrative geometry only. Diameters, pitch, cage shape, nominal cover, stock length and bending trial values are not approved design/fabrication values. No reference cut-length override.",
+    "Hidaka geometry unchanged; original C04 bar lengths/counts retained only in reference evidence. New demonstration cage deliberately not an exact C04 reproduction."
+  ]
+}
